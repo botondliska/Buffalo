@@ -1,0 +1,36 @@
+<div class="saloon-wrapper">
+  <div class="wanted-poster">
+    <h1 class="wanted-title">WANTED</h1>
+    <h2 class="doa">DEAD OR ALIVE</h2>
+
+    <p class="subtitle" *ngIf="isLoginMode">For crimes against the state... IDENTIFY YOURSELF</p>
+    <p class="subtitle" *ngIf="!isLoginMode">For future bounties... REGISTER ALIAS</p>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label>USERNAME</label>
+        <input type="text" name="username" [(ngModel)]="formData.username" required autocomplete="off" placeholder="Enter Alias...">
+      </div>
+
+      <div class="field">
+        <label>PASSWORD</label>
+        <input type="password" name="password" [(ngModel)]="formData.password" required placeholder="Secret code...">
+      </div>
+
+      <div class="reward-section">
+        <h3>REWARD</h3>
+        <p class="reward-amount">$50,000</p>
+      </div>
+
+      <button type="submit" class="sign-btn">
+        {{ isLoginMode ? 'CLAIM LOGIN' : 'SIGN WARRANT' }}
+      </button>
+
+      <div style="text-align: center; margin-top: 15px;">
+        <button type="button" (click)="toggleMode()" class="toggle-btn">
+          {{ isLoginMode ? 'Not Wanted Yet? Register' : 'Already Infamous? Login' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,1 @@
+Buffalo! is a casual clicker game, where you have to click the screen and collect the rewards in order to exchange those rewards into real life, FAKE currency used by team Buffalo in an event called "Budaörsi Napok"

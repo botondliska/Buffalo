@@ -1,0 +1,188 @@
+.saloon-wrapper {
+  height: 100vh;
+  width: 100vw;
+  background: radial-gradient(circle at center, #3d2314 0%, #150c07 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Special Elite', serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.saloon-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.wanted-poster {
+  position: relative;
+  background: #dabc94; /* Old aged paper base */
+//  background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+  padding: 40px 30px;
+  width: 420px;
+  text-align: center;
+  border: 4px solid #2e1e12;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.9), inset 0 0 40px rgba(100,50,20, 0.4);
+  /* The magic fix to make it fit anywhere without altering layout: */
+  transform: rotate(-1deg) scale(0.8);
+  z-index: 10;
+}
+
+.wanted-title {
+  font-family: 'Rye', cursive;
+  font-size: 4.5rem;
+  font-weight: bold;
+  color: #2e1e12;
+  margin: 0;
+  line-height: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.3);
+}
+
+.doa {
+  font-family: 'Special Elite', serif;
+  font-size: 1.6rem;
+  margin-top: 5px;
+  margin-bottom: 25px;
+  font-weight: bold;
+  color: #3b2618;
+  letter-spacing: 6px;
+}
+
+.poster-image-placeholder {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 20px auto;
+  border: 3px solid #2e1e12;
+  background-color: #cbb28b;
+  position: relative;
+  overflow: hidden;
+}
+
+.silhouette {
+  width: 100%;
+  height: 100%;
+  background: #2e1e12;
+  clip-path: polygon(30% 100%, 30% 65%, 45% 45%, 45% 20%, 35% 20%, 30% 10%, 40% 0%, 60% 0%, 70% 10%, 65% 20%, 55% 20%, 55% 45%, 70% 65%, 70% 100%);
+  position: absolute;
+  bottom: 0;
+}
+
+.subtitle {
+  color: #2e1e12;
+  font-size: 1rem;
+  margin-bottom: 25px;
+  font-family: 'Special Elite', serif;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.field {
+  margin: 15px 0;
+  text-align: left;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: #2e1e12;
+  font-weight: bold;
+  margin-bottom: 5px;
+  letter-spacing: 2px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px dashed #2e1e12;
+  border-radius: 0;
+  font-family: 'Special Elite', serif;
+  font-size: 1.2rem;
+  color: #2e1e12;
+  text-align: center;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+input::placeholder {
+  color: rgba(46, 30, 18, 0.4);
+}
+
+input:focus {
+  background: rgba(0,0,0,0.03);
+  border-bottom: 2px solid #2e1e12;
+}
+
+.reward-section {
+  margin-top: 30px;
+  border-top: 3px solid #2e1e12;
+  border-bottom: 3px solid #2e1e12;
+  padding: 15px 0;
+  margin-bottom: 25px;
+}
+
+.reward-section h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: 4px;
+  color: #3b2618;
+  font-family: 'Special Elite', serif;
+}
+
+.reward-amount {
+  font-family: 'Rye', cursive;
+  font-size: 2.8rem;
+  margin: 5px 0 0 0;
+  color: #2e1e12;
+}
+
+.sign-btn {
+  width: 100%;
+  padding: 15px;
+  background: #2e1e12;
+  color: #dabc94;
+  border: 2px solid #2e1e12;
+  cursor: pointer;
+  font-family: 'Rye', cursive;
+  font-size: 1.3rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+  box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+}
+
+.sign-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+}
+
+.sign-btn:active {
+  transform: translateY(0);
+  box-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  color: #3b2618;
+  font-family: 'Special Elite', serif;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.3s;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+
+.toggle-btn:hover {
+  color: #000;
+  text-decoration-style: solid;
+}

@@ -1,0 +1,183 @@
+.saloon-wrapper {
+  height: 100vh;
+  width: 100vw;
+  background: radial-gradient(circle at center, #3d2314 0%, #150c07 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Special Elite', serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.saloon-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.wanted-poster {
+  position: relative;
+  background: #dabc94; /* Old aged paper base */
+  color-scheme: dark; /* Tells the browser this section is explicitly light mode */
+  forced-color-adjust: none; /* Prevents OS-level high contrast overriding */
+  padding: clamp(20px, 5vmin, 60px) clamp(15px, 4vmin, 45px);
+  max-width: 650px;
+  text-align: center;
+  border: 4px solid #2e1e12;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.9), inset 0 0 40px rgba(100,50,20, 0.4);
+  transform: rotate(-1deg);
+  z-index: 10;
+  max-height: 95vh;
+  overflow-y: auto;
+  
+  /* Flex makes sure internal items distribute well if vertically constrained */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 650px) and (min-height: 700px) {
+  .wanted-poster {
+    overflow-y: hidden;
+  }
+}
+
+.wanted-title {
+  font-family: 'Rye', cursive;
+  font-size: clamp(2rem, 8vmin, 5.625rem);
+  font-weight: bold;
+  color: #2e1e12;
+  -webkit-text-fill-color: #2e1e12; /* Hard-forces text color, overriding Auto Dark Mode */
+  margin: 0;
+  line-height: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.3);
+}
+
+.doa {
+  font-family: 'Special Elite', serif;
+  font-size: clamp(1rem, 3vmin, 2rem);
+  margin-top: 7.5px;
+  margin-bottom: clamp(10px, 3vmin, 37.5px);
+  font-weight: bold;
+  color: #3b2618;
+  letter-spacing: clamp(2px, 1vmin, 6px);
+}
+
+.subtitle {
+  color: #2e1e12;
+  font-size: clamp(0.75rem, 2.5vmin, 1.25rem);
+  margin-bottom: clamp(10px, 3vmin, 37.5px);
+  font-family: 'Special Elite', serif;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.field {
+  margin: clamp(10px, 3vmin, 22.5px) 0;
+  text-align: left;
+}
+
+label {
+  display: block;
+  font-size: clamp(0.75rem, 2vmin, 1.075rem);
+  color: #2e1e12;
+  font-weight: bold;
+  margin-bottom: 7.5px;
+  letter-spacing: 2px;
+}
+
+input {
+  width: 100%;
+  padding: clamp(6px, 1.5vmin, 12px);
+  background: transparent;
+  border: none;
+  border-bottom: 2px dashed #2e1e12;
+  border-radius: 0;
+  font-family: 'Special Elite', serif;
+  font-size: clamp(1rem, 3.5vmin, 1.5rem);
+  color: #2e1e12;
+  text-align: center;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+input::placeholder {
+  color: rgba(46, 30, 18, 0.4);
+}
+
+input:focus {
+  background: rgba(0,0,0,0.03);
+  border-bottom: 2px solid #2e1e12;
+}
+
+.reward-section {
+  margin-top: clamp(15px, 4vmin, 45px);
+  border-top: 3px solid #2e1e12;
+  border-bottom: 3px solid #2e1e12;
+  padding: clamp(10px, 2.5vmin, 22.5px) 0;
+  margin-bottom: clamp(15px, 4vmin, 37.5px);
+}
+
+.reward-section h3 {
+  margin: 0;
+  font-size: clamp(1rem, 3vmin, 1.5rem);
+  letter-spacing: clamp(1px, 1vmin, 4px);
+  color: #3b2618;
+  font-family: 'Special Elite', serif;
+}
+
+.reward-amount {
+  font-family: 'Rye', cursive;
+  font-size: clamp(2rem, 6vmin, 3.5rem);
+  margin: 7.5px 0 0 0;
+  color: #2e1e12;
+}
+
+.sign-btn {
+  width: 100%;
+  padding: clamp(10px, 3vmin, 18px);
+  background: #2e1e12;
+  color: #dabc94;
+  border: 2px solid #2e1e12;
+  cursor: pointer;
+  font-family: 'Rye', cursive;
+  font-size: clamp(1rem, 3.5vmin, 1.5rem);
+  letter-spacing: clamp(1px, 1vmin, 3px);
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+  box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+}
+
+.sign-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+}
+
+.sign-btn:active {
+  transform: translateY(0);
+  box-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  color: #3b2618;
+  font-family: 'Special Elite', serif;
+  font-size: clamp(0.75rem, 2.5vmin, 1.1rem);
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.3s;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+
+.toggle-btn:hover {
+  color: #000;
+  text-decoration-style: solid;
+}

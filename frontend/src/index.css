@@ -1,0 +1,27 @@
+/* Global Elegant Western Styles */
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #1a110e; /* Deep rich brown */
+  font-family: 'Special Elite', serif; /* Inherit the main font */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none; /* Prevent text selection completely */
+  -webkit-user-select: none; /* For Safari/Chrome */
+  -moz-user-select: none; /* For Firefox */
+  -ms-user-select: none; /* For IE/Edge */
+}
+
+/* Re-enable selection for input fields and textareas so users can log in */
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+}

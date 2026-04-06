@@ -24,7 +24,7 @@
   background: #dabc94; /* Old aged paper base */
   color-scheme: dark; /* Tells the browser this section is explicitly light mode */
   forced-color-adjust: none; /* Prevents OS-level high contrast overriding */
-  padding: clamp(20px, 5vmin, 60px) clamp(15px, 4vmin, 45px);
+  padding: clamp(10px, 3vh, 40px) clamp(10px, 3vw, 30px);
   max-width: 650px;
   text-align: center;
   border: 4px solid #2e1e12;
@@ -32,7 +32,8 @@
   transform: rotate(-1deg);
   z-index: 10;
   max-height: 95vh;
-  overflow-y: auto;
+  width: 90vw;
+  overflow: hidden;
   
   /* Flex makes sure internal items distribute well if vertically constrained */
   display: flex;
@@ -40,15 +41,9 @@
   justify-content: center;
 }
 
-@media (min-width: 650px) and (min-height: 700px) {
-  .wanted-poster {
-    overflow-y: hidden;
-  }
-}
-
 .wanted-title {
   font-family: 'Rye', cursive;
-  font-size: clamp(2rem, 8vmin, 5.625rem);
+  font-size: clamp(1.5rem, 6vh, 4.5rem);
   font-weight: bold;
   color: #2e1e12;
   -webkit-text-fill-color: #2e1e12; /* Hard-forces text color, overriding Auto Dark Mode */
@@ -61,46 +56,46 @@
 
 .doa {
   font-family: 'Special Elite', serif;
-  font-size: clamp(1rem, 3vmin, 2rem);
-  margin-top: 7.5px;
-  margin-bottom: clamp(10px, 3vmin, 37.5px);
+  font-size: clamp(0.9rem, 3vh, 1.8rem);
+  margin-top: clamp(2px, 1vh, 8px);
+  margin-bottom: clamp(4px, 1.5vh, 15px);
   font-weight: bold;
   color: #3b2618;
-  letter-spacing: clamp(2px, 1vmin, 6px);
+  letter-spacing: clamp(1px, 1vmin, 4px);
 }
 
 .subtitle {
   color: #2e1e12;
-  font-size: clamp(0.75rem, 2.5vmin, 1.25rem);
-  margin-bottom: clamp(10px, 3vmin, 37.5px);
+  font-size: clamp(0.7rem, 2vh, 1.1rem);
+  margin-bottom: clamp(6px, 2vh, 20px);
   font-family: 'Special Elite', serif;
   font-weight: bold;
   text-transform: uppercase;
 }
 
 .field {
-  margin: clamp(10px, 3vmin, 22.5px) 0;
+  margin: clamp(4px, 1.5vh, 15px) 0;
   text-align: left;
 }
 
 label {
   display: block;
-  font-size: clamp(0.75rem, 2vmin, 1.075rem);
+  font-size: clamp(0.6rem, 1.5vh, 0.9rem);
   color: #2e1e12;
   font-weight: bold;
-  margin-bottom: 7.5px;
-  letter-spacing: 2px;
+  margin-bottom: clamp(2px, 0.5vh, 5px);
+  letter-spacing: 1px;
 }
 
 input {
   width: 100%;
-  padding: clamp(6px, 1.5vmin, 12px);
+  padding: clamp(4px, 1vh, 10px);
   background: transparent;
   border: none;
   border-bottom: 2px dashed #2e1e12;
   border-radius: 0;
   font-family: 'Special Elite', serif;
-  font-size: clamp(1rem, 3.5vmin, 1.5rem);
+  font-size: clamp(0.8rem, 2.5vh, 1.25rem);
   color: #2e1e12;
   text-align: center;
   transition: all 0.3s ease;
@@ -117,16 +112,16 @@ input:focus {
 }
 
 .reward-section {
-  margin-top: clamp(15px, 4vmin, 45px);
+  margin-top: clamp(8px, 2vh, 25px);
   border-top: 3px solid #2e1e12;
   border-bottom: 3px solid #2e1e12;
-  padding: clamp(10px, 2.5vmin, 22.5px) 0;
-  margin-bottom: clamp(15px, 4vmin, 37.5px);
+  padding: clamp(4px, 1.5vh, 15px) 0;
+  margin-bottom: clamp(6px, 2vh, 20px);
 }
 
 .reward-section h3 {
   margin: 0;
-  font-size: clamp(1rem, 3vmin, 1.5rem);
+  font-size: clamp(0.8rem, 2vh, 1.3rem);
   letter-spacing: clamp(1px, 1vmin, 4px);
   color: #3b2618;
   font-family: 'Special Elite', serif;
@@ -134,20 +129,20 @@ input:focus {
 
 .reward-amount {
   font-family: 'Rye', cursive;
-  font-size: clamp(2rem, 6vmin, 3.5rem);
-  margin: 7.5px 0 0 0;
+  font-size: clamp(1.5rem, 4vh, 3rem);
+  margin: clamp(2px, 0.5vh, 5px) 0 0 0;
   color: #2e1e12;
 }
 
 .sign-btn {
   width: 100%;
-  padding: clamp(10px, 3vmin, 18px);
+  padding: clamp(6px, 1.5vh, 12px);
   background: #2e1e12;
   color: #dabc94;
   border: 2px solid #2e1e12;
   cursor: pointer;
   font-family: 'Rye', cursive;
-  font-size: clamp(1rem, 3.5vmin, 1.5rem);
+  font-size: clamp(1rem, 2.5vh, 1.5rem);
   letter-spacing: clamp(1px, 1vmin, 3px);
   text-transform: uppercase;
   transition: all 0.2s ease;
@@ -169,7 +164,7 @@ input:focus {
   border: none;
   color: #3b2618;
   font-family: 'Special Elite', serif;
-  font-size: clamp(0.75rem, 2.5vmin, 1.1rem);
+  font-size: clamp(0.7rem, 2vh, 1.1rem);
   font-weight: bold;
   cursor: pointer;
   transition: color 0.3s;

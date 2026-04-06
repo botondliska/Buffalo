@@ -2,7 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import Login from './components/Login/Login'
 import Game from './components/Game/Game'
 
-function App() {
+export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Login />} />
@@ -10,5 +10,3 @@ function App() {
     </Routes>
   )
 }
-
-export default App

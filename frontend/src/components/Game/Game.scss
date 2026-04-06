@@ -211,44 +211,48 @@
 }
 
 .roulette-panel {
-  width: min(92vw, 560px);
+  width: min(96vw, 560px);
   background: linear-gradient(145deg, #2a1d14 0%, #160f0b 100%);
   border: 2px solid #b48a48;
   border-radius: 14px;
-  padding: 24px;
+  padding: clamp(10px, 2vh, 24px);
   box-shadow: 0 18px 48px rgba(0,0,0,0.7);
-  max-height: 92vh;
+  max-height: 98vh;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .slots-panel {
-  width: min(92vw, 520px);
+  width: min(96vw, 520px);
   background: linear-gradient(145deg, #291030 0%, #18091d 100%);
   border: 2px solid #b768e7;
   border-radius: 14px;
-  padding: 24px;
+  padding: clamp(10px, 2vh, 24px);
   box-shadow: 0 18px 48px rgba(0,0,0,0.7);
-  max-height: 92vh;
+  max-height: 98vh;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .slots-panel h2 {
-  margin: 0 0 14px;
+  margin: 0 0 clamp(6px, 1.5vh, 14px);
   font-family: 'Rye', cursive;
-  font-size: 2rem;
+  font-size: clamp(1.2rem, 4vh, 2rem);
   color: #f3beff;
   text-align: center;
 }
 
 .slots-reels {
-  margin-top: 14px;
+  margin-top: clamp(6px, 1.5vh, 14px);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: clamp(4px, 1vh, 10px);
 }
 
 .slot-reel {
-  min-height: 84px;
+  min-height: clamp(44px, 10vh, 84px);
   border: 2px solid #d79bff;
   border-radius: 10px;
   background: radial-gradient(circle at 20% 20%, #3f1b4b 0%, #1b0b21 100%);
@@ -256,51 +260,60 @@
   align-items: center;
   justify-content: center;
   font-family: 'Rye', cursive;
-  font-size: 1.8rem;
+  font-size: clamp(1.2rem, 4vh, 1.8rem);
   color: #ffe6ff;
   letter-spacing: 1px;
   text-shadow: 0 0 10px rgba(255, 181, 252, 0.45);
 }
 
 .slots-paytable {
-  margin-top: 14px;
-  padding: 10px 12px;
+  margin-top: clamp(6px, 1.5vh, 14px);
+  padding: clamp(6px, 1.5vh, 12px);
   border: 1px solid rgba(215, 155, 255, 0.45);
   border-radius: 8px;
   background: rgba(6, 0, 10, 0.35);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2px, 0.5vh, 6px) 10px;
 }
 
 .slots-paytable p {
-  margin: 6px 0;
-  font-size: 0.9rem;
+  margin: 0;
+  font-size: clamp(0.7rem, 1.8vh, 0.9rem);
   color: #f4dbff;
 }
 
+.slots-paytable p:first-child {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-bottom: clamp(2px, 0.5vh, 4px);
+}
+
 .roulette-panel h2 {
-  margin: 0 0 16px;
+  margin: 0 0 clamp(6px, 1.5vh, 16px);
   font-family: 'Rye', cursive;
-  font-size: 2rem;
+  font-size: clamp(1.2rem, 4vh, 2rem);
   color: #f1dd86;
   text-align: center;
 }
 
 .roulette-label {
   display: block;
-  margin: 12px 0 6px;
-  font-size: 0.95rem;
+  margin: clamp(4px, 1vh, 12px) 0 clamp(2px, 0.5vh, 6px);
+  font-size: clamp(0.8rem, 2vh, 0.95rem);
   letter-spacing: 1px;
   color: #d7c6aa;
 }
 
 .roulette-input {
   width: 100%;
-  padding: 10px 12px;
+  padding: clamp(6px, 1.5vh, 10px) 12px;
   border-radius: 8px;
   border: 1px solid #7b5a32;
   background: #24170f;
   color: #f3e6cd;
   font-family: 'Special Elite', serif;
-  font-size: 1rem;
+  font-size: clamp(0.8rem, 2vh, 1rem);
 }
 
 .roulette-input:focus {
@@ -309,54 +322,54 @@
 }
 
 .roulette-board {
-  margin-top: 14px;
+  margin-top: clamp(6px, 1.5vh, 14px);
   display: grid;
-  grid-template-columns: clamp(40px, 12vw, 56px) 1fr;
-  gap: 8px;
+  grid-template-columns: clamp(35px, 10vw, 56px) 1fr;
+  gap: clamp(4px, 1vh, 8px);
 }
 
 .number-grid {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: clamp(2px, 0.5vh, 4px);
 }
 
 .number-row,
 .column-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  gap: clamp(2px, 0.5vh, 4px);
 }
 
 .outside-bets-row {
-  margin-top: 10px;
+  margin-top: clamp(4px, 1vh, 10px);
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  gap: clamp(4px, 1vh, 6px);
 }
 
 @media (max-width: 480px) {
-  .outside-bets-row {
+  .roulette-board {
+    grid-template-columns: 1fr;
+  }
+  .outside-bets-row,
+  .outside-bets-row + .outside-bets-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-
-.outside-bets-row + .outside-bets-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .roulette-cell {
   border: 1px solid rgba(210, 178, 118, 0.6);
   border-radius: 6px;
-  min-height: 34px;
+  min-height: clamp(24px, 4.5vh, 34px);
   color: #f6ead2;
   font-family: 'Special Elite', serif;
-  font-size: clamp(0.7rem, 2vw, 0.9rem);
+  font-size: clamp(0.7rem, 2vh, 0.9rem);
   letter-spacing: 0.5px;
   background: #2a2018;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-  padding: 4px; /* Ensure content doesn't break out */
+  padding: clamp(2px, 0.5vh, 4px); /* Ensure content doesn't break out */
   word-break: break-word;
 }
 
@@ -380,7 +393,7 @@
 
 .zero-cell {
   background: linear-gradient(180deg, #2c8d5d 0%, #1f5f40 100%);
-  min-height: auto;
+  min-height: clamp(24px, 4.5vh, 34px);
 }
 
 .outside-cell {
@@ -388,26 +401,32 @@
 }
 
 .selected-bet {
-  margin: 10px 0 0;
+  margin: clamp(4px, 1vh, 10px) 0 0;
   color: #e8d7bc;
-  font-size: 0.95rem;
+  font-size: clamp(0.75rem, 2vh, 0.95rem);
 }
 
 .roulette-actions {
   display: flex;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: clamp(6px, 1.5vh, 16px);
+  
+  .close-btn {
+    margin-top: 0;
+    width: auto;
+    flex: 1;
+  }
 }
 
 .roulette-spin-btn {
   flex: 1;
-  padding: 12px;
+  padding: clamp(6px, 1.5vh, 12px);
   border-radius: 8px;
   border: 1px solid #1a4f34;
   background: linear-gradient(180deg, #2f8c60 0%, #216141 100%);
   color: #effff5;
   font-family: 'Rye', cursive;
-  font-size: 1rem;
+  font-size: clamp(0.8rem, 2vh, 1rem);
   letter-spacing: 1px;
   cursor: pointer;
 }
@@ -418,21 +437,22 @@
 }
 
 .roulette-error {
-  margin-top: 12px;
+  margin-top: clamp(4px, 1vh, 12px);
   color: #ff9c96;
-  font-size: 0.95rem;
+  font-size: clamp(0.8rem, 2vh, 0.95rem);
 }
 
 .roulette-result {
-  margin-top: 14px;
-  padding: 12px;
+  margin-top: clamp(6px, 1.5vh, 14px);
+  padding: clamp(6px, 1.5vh, 12px);
   border: 1px solid rgba(212, 175, 55, 0.35);
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.28);
 }
 
 .roulette-result p {
-  margin: 6px 0;
+  margin: clamp(2px, 0.5vh, 6px) 0;
+  font-size: clamp(0.8rem, 2vh, 1rem);
 }
 
 /* Ledger Style Popup */
@@ -557,13 +577,13 @@
 .close-btn {
   margin-top: 10px;
   width: 100%;
-  padding: 15px;
+  padding: clamp(6px, 1.5vh, 15px);
   background: linear-gradient(to bottom, #7c201a, #4a130f);
   color: #e8dcc4;
   border: 1px solid #2a0b08;
   border-radius: 4px;
   font-family: 'Rye', cursive;
-  font-size: 1.1rem;
+  font-size: clamp(0.9rem, 2vh, 1.1rem);
   letter-spacing: 2px;
   cursor: pointer;
   box-shadow: 0 4px 8px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);

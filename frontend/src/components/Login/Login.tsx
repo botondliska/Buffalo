@@ -93,7 +93,7 @@ export default function Login() {
             {isLoginMode ? 'ENTER SALOON' : 'SIGN WARRANT'}
           </button>
 
-          <div style={{ textAlign: 'center', marginTop: 'clamp(8px, 2vmin, 15px)' }}>
+          <div style={{ textAlign: 'center', marginTop: 'clamp(4px, 1.5vh, 15px)' }}>
             <button type="button" onClick={toggleMode} className="toggle-btn">
               {isLoginMode ? 'Not Wanted Yet? Register' : 'Already Infamous? Login'}
             </button>

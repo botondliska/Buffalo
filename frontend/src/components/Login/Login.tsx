@@ -19,8 +19,8 @@ export default function Login() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     const url = isLoginMode
-      ? 'http://91.214.112.89/api/login'
-      : 'http://91.214.112.89/api/register'
+      ? 'https://buffalobn.hu/api/login'
+      : 'https://buffalobn.hu/api/register'
     try {
       const response = await fetch(url, {
         method: 'POST',

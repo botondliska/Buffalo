@@ -83,7 +83,7 @@ export default function Game() {
     unsavedClicksRef.current = 0
 
     try {
-      const res = await fetch('http://91.214.112.89/api/user/click', {
+      const res = await fetch('https://buffalobn.hu/api/user/click', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({ count: clicksToSend }),
@@ -102,7 +102,7 @@ export default function Game() {
     unsavedMoneyRef.current = 0
 
     try {
-      const res = await fetch('http://91.214.112.89/api/user/money', {
+      const res = await fetch('https://buffalobn.hu/api/user/money', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({ amount: moneyToSend }),
@@ -119,7 +119,7 @@ export default function Game() {
   useEffect(() => {
     async function fetchProgress() {
       try {
-        const res = await fetch('http://91.214.112.89/api/user/money', {
+        const res = await fetch('https://buffalobn.hu/api/user/money', {
           headers: getHeaders(),
         })
         if (!res.ok) throw new Error()
@@ -187,7 +187,7 @@ export default function Game() {
 
     // Support both direct click/tap and hover/drag
     dropDiv.addEventListener('pointerdown', collect)
-    dropDiv.addEventListener('pointerenter', (e) => {
+    dropDiv.addEventListener('pointerenter', () => {
       // Collect on hover, or collect if dragging over (e.buttons > 0 might be useful if we only want dragging to collect, but hovering is also fine)
       collect()
     })
@@ -197,7 +197,7 @@ export default function Game() {
     setTimeout(() => {
       if (dropDiv.parentNode) dropDiv.parentNode.removeChild(dropDiv)
     }, 5000)
-  }, [])
+  }, [addMoney])
 
   const rollMoneyDrops = useCallback(() => {
     setTotalTaps(prev => prev + 1)
@@ -291,7 +291,7 @@ export default function Game() {
     }
 
     try {
-      const res = await fetch('http://91.214.112.89/api/user/roulette/spin', {
+      const res = await fetch('https://buffalobn.hu/api/user/roulette/spin', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({
@@ -340,7 +340,7 @@ export default function Game() {
     }
 
     try {
-      const res = await fetch('http://91.214.112.89/api/user/slots/spin', {
+      const res = await fetch('https://buffalobn.hu/api/user/slots/spin', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({

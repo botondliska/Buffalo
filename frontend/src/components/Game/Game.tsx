@@ -11,10 +11,9 @@ type MoneyDropSpec = {
 }
 
 const MONEY_DROPS: MoneyDropSpec[] = [
-  { id: 'pouch', amount: 5, chance: 0.12, icon: '🪙' },
-  { id: 'stack', amount: 20, chance: 0.08, icon: '💵' },
-  { id: 'crate', amount: 75, chance: 0.04, icon: '💰' },
-  { id: 'vault', amount: 200, chance: 0.015, icon: '🏆' },
+  { id: 'matu', amount: 5, chance: 0.12, icon: '/images/matu.jpg' },
+  { id: 'oliver', amount: 20, chance: 0.08, icon: '/images/oliver.jpg' },
+  { id: 'kata', amount: 75, chance: 0.04, icon: '/images/kata.jpg' },
 ]
 
 type RouletteBetType = 'straight' | 'color' | 'parity' | 'range' | 'dozen' | 'column'
@@ -168,9 +167,16 @@ export default function Game() {
     dropDiv.style.top = `${y}px`
     dropDiv.setAttribute('data-amount', String(drop.amount))
 
-    const iconSpan = document.createElement('span')
-    iconSpan.textContent = drop.icon
-    dropDiv.appendChild(iconSpan)
+    const iconImg = document.createElement('img')
+    iconImg.src = drop.icon
+    iconImg.alt = 'drop'
+    iconImg.style.width = '64px'
+    iconImg.style.height = '64px'
+    iconImg.style.objectFit = 'cover'
+    iconImg.style.borderRadius = '50%'
+    iconImg.style.pointerEvents = 'none'
+    iconImg.style.boxShadow = '0 4px 8px rgba(0,0,0,0.5)'
+    dropDiv.appendChild(iconImg)
 
     const amountSpan = document.createElement('span')
     amountSpan.className = 'money-chip'

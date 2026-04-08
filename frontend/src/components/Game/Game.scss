@@ -255,10 +255,28 @@
 }
 
 .slot-reel {
-  min-height: clamp(44px, 10vh, 84px);
+  height: clamp(44px, 10vh, 84px);
   border: 2px solid #d79bff;
   border-radius: 10px;
   background: radial-gradient(circle at 20% 20%, #3f1b4b 0%, #1b0b21 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+.slot-reel-strip {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.slot-reel-strip.rolling {
+  transition: transform 3s cubic-bezier(0.15, 0.85, 0.25, 1);
+  transform: translateY(0%) !important;
+}
+
+.slot-symbol {
+  height: clamp(44px, 10vh, 84px);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;

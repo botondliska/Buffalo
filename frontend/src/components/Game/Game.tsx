@@ -11,9 +11,9 @@ type MoneyDropSpec = {
 }
 
 const MONEY_DROPS: MoneyDropSpec[] = [
-  { id: 'matu', amount: 5, chance: 0.12, icon: '/images/matu.jpg' },
-  { id: 'oliver', amount: 20, chance: 0.08, icon: '/images/oliver.jpg' },
-  { id: 'kata', amount: 75, chance: 0.04, icon: '/images/kata.jpg' },
+  { id: 'matu', amount: 1000, chance: 0.10, icon: '/images/matu.jpg' },
+  { id: 'oliver', amount: 1000, chance: 0.10, icon: '/images/oliver.jpg' },
+  { id: 'kata', amount: 1000, chance: 0.10, icon: '/images/kata.jpg' },
 ]
 
 type RouletteBetType = 'straight' | 'color' | 'parity' | 'range' | 'dozen' | 'column'
@@ -62,6 +62,10 @@ export default function Game() {
   const [slotsBusy, setSlotsBusy] = useState(false)
   const [slotsError, setSlotsError] = useState('')
   const [slotsResult, setSlotsResult] = useState<SlotsOutcome | null>(null)
+  
+  const [slotsRolling, setSlotsRolling] = useState(false)
+  const [reelStrips, setReelStrips] = useState<string[][]>([['7'], ['7'], ['7']])
+
   const navigate = useNavigate()
   const viewportRef = useRef<HTMLDivElement>(null)
   const unsavedClicksRef = useRef(0)
@@ -339,6 +343,8 @@ export default function Game() {
     }
 
     setSlotsBusy(true)
+    setSlotsResult(null)
+    setSlotsError('')
 
     const moneySynced = await syncMoney()
     if (!moneySynced) {
@@ -362,12 +368,34 @@ export default function Game() {
         throw new Error(data.message || 'Slots spin failed')
       }
 
-      setSlotsResult(data)
-      setTotalMoney(data.new_balance)
+      const SYMBOLS = ['7', 'BAR', 'BELL', 'STAR', 'CHERRY', 'LEMON']
+      const newStrips = data.symbols.map((targetSym: string) => {
+        const strip = [targetSym]
+        for (let i = 1; i < 20; i++) {
+          strip.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)])
+        }
+        return strip
+      })
+
+      setReelStrips(newStrips)
+      setSlotsRolling(false)
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setSlotsRolling(true)
+
+          setTimeout(() => {
+            setSlotsResult(data)
+            setTotalMoney(data.new_balance)
+            setSlotsBusy(false)
+            setReelStrips(data.symbols.map((s: string) => [s]))
+            setSlotsRolling(false)
+          }, 3000)
+        })
+      })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Slots spin failed'
       setSlotsError(message)
-    } finally {
       setSlotsBusy(false)
     }
   }
@@ -555,9 +583,25 @@ export default function Game() {
             </div>
 
             <div className="slots-reels">
-              {(slotsResult?.symbols ?? ['7', '7', '7']).map((symbol, index) => (
-                <div className="slot-reel" key={`${symbol}-${index}`}>{symbol}</div>
-              ))}
+              {reelStrips.map((strip, index) => {
+                const offset = (100 / strip.length) - 100
+                return (
+                  <div className="slot-reel" key={`reel-${index}`}>
+                    <div
+                      className={`slot-reel-strip ${slotsRolling ? 'rolling' : ''}`}
+                      style={{
+                        transform: `translateY(${offset}%)`
+                      }}
+                    >
+                      {strip.map((symbol, symIndex) => (
+                        <div className="slot-symbol" key={`sym-${index}-${symIndex}`}>
+                          {symbol}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
 
             <div className="slots-paytable">

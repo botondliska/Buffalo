@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Game.scss'
 import Blackjack from './Blackjack'
+import Roulette from './Roulette'
+import Slots from './Slots'
 
 type MoneyDropSpec = {
   id: string
@@ -52,19 +54,6 @@ export default function Game() {
   const [showRoulette, setShowRoulette] = useState(false)
   const [showSlots, setShowSlots] = useState(false)
   const [showBlackjack, setShowBlackjack] = useState(false)
-  const [betAmount, setBetAmount] = useState(1000)
-  const [betType, setBetType] = useState<RouletteBetType>('color')
-  const [betValue, setBetValue] = useState('red')
-  const [rouletteBusy, setRouletteBusy] = useState(false)
-  const [rouletteError, setRouletteError] = useState('')
-  const [rouletteResult, setRouletteResult] = useState<RouletteOutcome | null>(null)
-  const [slotsBetAmount, setSlotsBetAmount] = useState(1000)
-  const [slotsBusy, setSlotsBusy] = useState(false)
-  const [slotsError, setSlotsError] = useState('')
-  const [slotsResult, setSlotsResult] = useState<SlotsOutcome | null>(null)
-  
-  const [slotsRolling, setSlotsRolling] = useState(false)
-  const [reelStrips, setReelStrips] = useState<string[][]>([['7'], ['7'], ['7']])
 
   const navigate = useNavigate()
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -270,136 +259,6 @@ export default function Game() {
     })
   }
 
-  function selectBet(type: RouletteBetType, value: string) {
-    setBetType(type)
-    setBetValue(value)
-    setRouletteError('')
-  }
-
-  function isSelected(type: RouletteBetType, value: string) {
-    return betType === type && betValue === value
-  }
-
-  async function handleSpinRoulette() {
-    setRouletteError('')
-
-    if (betAmount <= 0) {
-      setRouletteError('Bet amount must be greater than zero')
-      return
-    }
-
-    if (betAmount > totalMoney) {
-      setRouletteError('You do not have enough money for this bet')
-      return
-    }
-
-    setRouletteBusy(true)
-
-    const moneySynced = await syncMoney()
-    if (!moneySynced) {
-      setRouletteBusy(false)
-      setRouletteError('Could not sync collected money. Try again in a moment.')
-      return
-    }
-
-    try {
-      const res = await fetch('https://buffalobn.hu/api/user/roulette/spin', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({
-          bet_amount: betAmount,
-          bet_type: betType,
-          bet_value: betValue,
-        }),
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.message || 'Roulette spin failed')
-      }
-
-      setRouletteResult(data)
-      setTotalMoney(data.new_balance)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Roulette spin failed'
-      setRouletteError(message)
-    } finally {
-      setRouletteBusy(false)
-    }
-  }
-
-  async function handleSpinSlots() {
-    setSlotsError('')
-
-    if (slotsBetAmount <= 0) {
-      setSlotsError('Bet amount must be greater than zero')
-      return
-    }
-
-    if (slotsBetAmount > totalMoney) {
-      setSlotsError('You do not have enough money for this bet')
-      return
-    }
-
-    setSlotsBusy(true)
-    setSlotsResult(null)
-    setSlotsError('')
-
-    const moneySynced = await syncMoney()
-    if (!moneySynced) {
-      setSlotsBusy(false)
-      setSlotsError('Could not sync collected money. Try again in a moment.')
-      return
-    }
-
-    try {
-      const res = await fetch('https://buffalobn.hu/api/user/slots/spin', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({
-          bet_amount: slotsBetAmount,
-        }),
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.message || 'Slots spin failed')
-      }
-
-      const SYMBOLS = ['7', 'BAR', 'BELL', 'STAR', 'CHERRY', 'LEMON']
-      const newStrips = data.symbols.map((targetSym: string) => {
-        const strip = [targetSym]
-        for (let i = 1; i < 20; i++) {
-          strip.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)])
-        }
-        return strip
-      })
-
-      setReelStrips(newStrips)
-      setSlotsRolling(false)
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setSlotsRolling(true)
-
-          setTimeout(() => {
-            setSlotsResult(data)
-            setTotalMoney(data.new_balance)
-            setSlotsBusy(false)
-            setReelStrips(data.symbols.map((s: string) => [s]))
-            setSlotsRolling(false)
-          }, 3000)
-        })
-      })
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Slots spin failed'
-      setSlotsError(message)
-      setSlotsBusy(false)
-    }
-  }
-
   const moneyLabel = new Intl.NumberFormat('en-US').format(totalMoney)
 
   return (
@@ -420,7 +279,6 @@ export default function Game() {
             onClick={() => {
               setShowSlots(false)
               setShowRoulette(prev => !prev)
-              setRouletteError('')
             }}
           >
             Roulette
@@ -433,7 +291,6 @@ export default function Game() {
               setShowRoulette(false)
                 setShowBlackjack(false)
                 setShowSlots(prev => !prev)
-                setSlotsError('')
               }}
             >
               Slots 777
@@ -464,179 +321,23 @@ export default function Game() {
       </div>
 
       {showRoulette && (
-        <div className="roulette-overlay" onClick={() => setShowRoulette(false)}>
-          <div className="roulette-panel" onClick={e => e.stopPropagation()}>
-
-            <label className="roulette-label">Bet amount: {betAmount}</label>
-            <div style={{ padding: '15px 0' }}>
-              <input
-                type="range"
-                min="1000"
-                step="1000"
-                max={Math.max(1000, totalMoney)}
-                value={betAmount || 1000}
-                onChange={e => setBetAmount(Number(e.target.value))}
-                className="western-slider"
-              />
-            </div>
-
-            <div className="roulette-board">
-              <button
-                type="button"
-                className={`roulette-cell zero-cell ${isSelected('straight', '0') ? 'selected' : ''}`}
-                onClick={() => selectBet('straight', '0')}
-              >
-                0
-              </button>
-
-              <div className="number-grid">
-                {BOARD_ROWS.map((row, rowIndex) => (
-                  <div className="number-row" key={`row-${rowIndex}`}>
-                    {row.map(number => (
-                      <button
-                        type="button"
-                        key={number}
-                        className={`roulette-cell number-cell ${RED_NUMBERS.has(number) ? 'red' : 'black'} ${isSelected('straight', String(number)) ? 'selected' : ''}`}
-                        onClick={() => selectBet('straight', String(number))}
-                      >
-                        {number}
-                      </button>
-                    ))}
-                  </div>
-                ))}
-
-                <div className="column-row">
-                  <button
-                    type="button"
-                    className={`roulette-cell outside-cell ${isSelected('column', '1') ? 'selected' : ''}`}
-                    onClick={() => selectBet('column', '1')}
-                  >
-                    1st 12
-                  </button>
-                  <button
-                    type="button"
-                    className={`roulette-cell outside-cell ${isSelected('column', '2') ? 'selected' : ''}`}
-                    onClick={() => selectBet('column', '2')}
-                  >
-                    2nd 12
-                  </button>
-                  <button
-                    type="button"
-                    className={`roulette-cell outside-cell ${isSelected('column', '3') ? 'selected' : ''}`}
-                    onClick={() => selectBet('column', '3')}
-                  >
-                    3rd 12
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="outside-bets-row">
-              <button type="button" className={`roulette-cell outside-cell ${isSelected('range', 'low') ? 'selected' : ''}`} onClick={() => selectBet('range', 'low')}>1 to 18</button>
-              <button type="button" className={`roulette-cell outside-cell ${isSelected('parity', 'even') ? 'selected' : ''}`} onClick={() => selectBet('parity', 'even')}>Even</button>
-              <button type="button" className={`roulette-cell outside-cell red ${isSelected('color', 'red') ? 'selected' : ''}`} onClick={() => selectBet('color', 'red')}>Red</button>
-              <button type="button" className={`roulette-cell outside-cell black ${isSelected('color', 'black') ? 'selected' : ''}`} onClick={() => selectBet('color', 'black')}>Black</button>
-              <button type="button" className={`roulette-cell outside-cell ${isSelected('parity', 'odd') ? 'selected' : ''}`} onClick={() => selectBet('parity', 'odd')}>Odd</button>
-              <button type="button" className={`roulette-cell outside-cell ${isSelected('range', 'high') ? 'selected' : ''}`} onClick={() => selectBet('range', 'high')}>19 to 36</button>
-            </div>
-
-            <p className="selected-bet">Selected bet: {betType} - {betValue}</p>
-
-            {rouletteError && <p className="roulette-error">{rouletteError}</p>}
-
-            {rouletteResult && (
-              <div className="roulette-result">
-                <p>Spin: <strong>{rouletteResult.number}</strong> ({rouletteResult.color})</p>
-                <p>{rouletteResult.won ? 'You won!' : 'You lost this round.'}</p>
-                <p>Payout: ${new Intl.NumberFormat('en-US').format(rouletteResult.payout)}</p>
-              </div>
-            )}
-
-            <div className="roulette-actions">
-              <button type="button" className="roulette-spin-btn" disabled={rouletteBusy} onClick={handleSpinRoulette}>
-                {rouletteBusy ? 'Spinning...' : 'Spin'}
-              </button>
-              <button type="button" className="close-btn" onClick={() => setShowRoulette(false)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+        <Roulette
+          totalMoney={totalMoney}
+          setTotalMoney={setTotalMoney}
+          syncMoney={syncMoney}
+          getHeaders={getHeaders}
+          onClose={() => setShowRoulette(false)}
+        />
       )}
 
       {showSlots && (
-        <div className="roulette-overlay" onClick={() => setShowSlots(false)}>
-          <div className="slots-panel" onClick={e => e.stopPropagation()}>
-            <h2>777 Slot Machine</h2>
-
-            <label className="roulette-label">Bet amount: {slotsBetAmount}</label>
-            <div style={{ padding: '15px 0' }}>
-              <input
-                type="range"
-                min="1000"
-                step="1000"
-                max={Math.max(1000, totalMoney)}
-                value={slotsBetAmount || 1000}
-                onChange={e => setSlotsBetAmount(Number(e.target.value))}
-                className="western-slider"
-              />
-            </div>
-
-            <div className="slots-reels">
-              {reelStrips.map((strip, index) => {
-                const offset = (100 / strip.length) - 100
-                return (
-                  <div className="slot-reel" key={`reel-${index}`}>
-                    <div
-                      className={`slot-reel-strip ${slotsRolling ? 'rolling' : ''}`}
-                      style={{
-                        transform: `translateY(${offset}%)`
-                      }}
-                    >
-                      {strip.map((symbol, symIndex) => (
-                        <div className="slot-symbol" key={`sym-${index}-${symIndex}`}>
-                          {symbol}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-
-            <div className="slots-paytable">
-              <p><strong>Paytable</strong></p>
-              <p>777 = 100:1</p>
-              <p>BAR BAR BAR = 40:1</p>
-              <p>BELL BELL BELL = 25:1</p>
-              <p>STAR STAR STAR = 15:1</p>
-              <p>CHERRY CHERRY CHERRY = 10:1</p>
-              <p>LEMON LEMON LEMON = 6:1</p>
-              <p>Any two 7 = 5:1</p>
-              <p>Any pair = 2:1</p>
-              <p>Any cherry = 1:1</p>
-            </div>
-
-            {slotsError && <p className="roulette-error">{slotsError}</p>}
-
-            {slotsResult && (
-              <div className="roulette-result">
-                <p>{slotsResult.won ? 'Winner!' : 'No win this spin.'}</p>
-                <p>Result: <strong>{slotsResult.symbols.join(' | ')}</strong></p>
-                <p>Payout: ${new Intl.NumberFormat('en-US').format(slotsResult.payout)}</p>
-              </div>
-            )}
-
-            <div className="roulette-actions">
-              <button type="button" className="roulette-spin-btn" disabled={slotsBusy} onClick={handleSpinSlots}>
-                {slotsBusy ? 'Spinning...' : 'Spin Slots'}
-              </button>
-              <button type="button" className="close-btn" onClick={() => setShowSlots(false)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+        <Slots
+          totalMoney={totalMoney}
+          setTotalMoney={setTotalMoney}
+          syncMoney={syncMoney}
+          getHeaders={getHeaders}
+          onClose={() => setShowSlots(false)}
+        />
       )}
 
         {showBlackjack && (

@@ -18,36 +18,6 @@ const MONEY_DROPS: MoneyDropSpec[] = [
   { id: 'kata', amount: 1000, chance: 0.10, icon: '/images/kata.jpg' },
 ]
 
-type RouletteBetType = 'straight' | 'color' | 'parity' | 'range' | 'dozen' | 'column'
-
-type RouletteOutcome = {
-  number: number
-  color: 'red' | 'black' | 'green'
-  won: boolean
-  bet_amount: number
-  bet_type: RouletteBetType
-  bet_value: string | number
-  payout_ratio: number
-  payout: number
-  new_balance: number
-}
-
-type SlotsOutcome = {
-  symbols: string[]
-  won: boolean
-  win_type: string
-  bet_amount: number
-  payout_ratio: number
-  payout: number
-  new_balance: number
-}
-
-const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
-const BOARD_ROWS = Array.from({ length: 12 }, (_, index) => {
-  const base = index * 3
-  return [base + 1, base + 2, base + 3]
-})
-
 export default function Game() {
   const [totalMoney, setTotalMoney] = useState(0)
   const [totalTaps, setTotalTaps] = useState(0)

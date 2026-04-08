@@ -33,7 +33,8 @@ class UserController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function money(Request $request) {
+    public function money(Request $request)
+    {
         $request->validate([
             'amount' => 'required|integer|min:1|max:100000',
         ]);
@@ -47,7 +48,8 @@ class UserController extends Controller
         ]);
     }
 
-    public function rouletteSpin(Request $request) {
+    public function rouletteSpin(Request $request)
+    {
         $data = $request->validate([
             'bet_amount' => 'required|integer|min:1|max:1000000',
             'bet_type' => 'required|string|in:straight,color,parity,range,dozen,column',
@@ -172,7 +174,8 @@ class UserController extends Controller
         ]);
     }
 
-    public function slotsSpin(Request $request) {
+    public function slotsSpin(Request $request)
+    {
         $data = $request->validate([
             'bet_amount' => 'required|integer|min:1|max:1000000',
         ]);
@@ -240,6 +243,35 @@ class UserController extends Controller
             'win_type' => $winType,
             'bet_amount' => $betAmount,
             'payout_ratio' => $payoutRatio,
+            'payout' => $payout,
+            'new_balance' => $newBalance,
+        ]);
+    }
+
+    public function blackjackFinish(Request $request)
+    {
+        $data = $request->validate([
+            'bet_amount' => 'required|integer|min:1|max:1000000',
+            'payout' => 'required|integer|min:0|max:10000000',
+        ]);
+
+        $betAmount = (int) $data['bet_amount'];
+        $payout = (int) $data['payout'];
+
+        $user = $request->user();
+
+        if ($user->total_money < $betAmount) {
+            return response()->json(['error' => 'Insufficient funds'], 400);
+        }
+
+        $newBalance = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $betAmount, $payout) {
+            $user->decrement('total_money', $betAmount);
+            $user->increment('total_money', $payout);
+            return $user->fresh()->total_money;
+        });
+
+        return response()->json([
+            'bet_amount' => $betAmount,
             'payout' => $payout,
             'new_balance' => $newBalance,
         ]);

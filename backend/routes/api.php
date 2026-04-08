@@ -14,4 +14,5 @@ Route::middleware('auth:sanctum')->prefix('user')->group(function () {
     Route::post('/money', [UserController::class, 'money']);
     Route::post('/roulette/spin', [UserController::class, 'rouletteSpin']);
     Route::post('/slots/spin', [UserController::class, 'slotsSpin']);
+    Route::post('/blackjack/finish', [UserController::class, 'blackjackFinish']);
 });

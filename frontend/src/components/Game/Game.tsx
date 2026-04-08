@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Game.scss'
+import Blackjack from './Blackjack'
 
 type MoneyDropSpec = {
   id: string
@@ -51,13 +52,14 @@ export default function Game() {
   const [totalTaps, setTotalTaps] = useState(0)
   const [showRoulette, setShowRoulette] = useState(false)
   const [showSlots, setShowSlots] = useState(false)
-  const [betAmount, setBetAmount] = useState(10)
+  const [showBlackjack, setShowBlackjack] = useState(false)
+  const [betAmount, setBetAmount] = useState(1000)
   const [betType, setBetType] = useState<RouletteBetType>('color')
   const [betValue, setBetValue] = useState('red')
   const [rouletteBusy, setRouletteBusy] = useState(false)
   const [rouletteError, setRouletteError] = useState('')
   const [rouletteResult, setRouletteResult] = useState<RouletteOutcome | null>(null)
-  const [slotsBetAmount, setSlotsBetAmount] = useState(10)
+  const [slotsBetAmount, setSlotsBetAmount] = useState(1000)
   const [slotsBusy, setSlotsBusy] = useState(false)
   const [slotsError, setSlotsError] = useState('')
   const [slotsResult, setSlotsResult] = useState<SlotsOutcome | null>(null)
@@ -395,13 +397,26 @@ export default function Game() {
             className="slots-trigger"
             onClick={() => {
               setShowRoulette(false)
-              setShowSlots(prev => !prev)
-              setSlotsError('')
-            }}
-          >
-            Slots 777
-          </button>
-        </div>
+                setShowBlackjack(false)
+                setShowSlots(prev => !prev)
+                setSlotsError('')
+              }}
+            >
+              Slots 777
+            </button>
+
+            <button
+              type="button"
+              className="slots-trigger"
+              onClick={() => {
+                setShowRoulette(false)
+                setShowSlots(false)
+                setShowBlackjack(prev => !prev)
+              }}
+            >
+              Blackjack
+            </button>
+          </div>
 
         <button type="button" className="stats-trigger money-display" aria-label="Accumulated money">
           Buffalo: ฿{moneyLabel}
@@ -418,15 +433,18 @@ export default function Game() {
         <div className="roulette-overlay" onClick={() => setShowRoulette(false)}>
           <div className="roulette-panel" onClick={e => e.stopPropagation()}>
 
-            <label className="roulette-label">Bet amount</label>
-            <input
-              type="number"
-              min={1}
-              max={totalMoney}
-              value={betAmount}
-              onChange={e => setBetAmount(Number(e.target.value || 0))}
-              className="roulette-input"
-            />
+            <label className="roulette-label">Bet amount: {betAmount}</label>
+            <div style={{ padding: '15px 0' }}>
+              <input
+                type="range"
+                min="1000"
+                step="1000"
+                max={Math.max(1000, totalMoney)}
+                value={betAmount || 1000}
+                onChange={e => setBetAmount(Number(e.target.value))}
+                className="western-slider"
+              />
+            </div>
 
             <div className="roulette-board">
               <button
@@ -517,15 +535,18 @@ export default function Game() {
           <div className="slots-panel" onClick={e => e.stopPropagation()}>
             <h2>777 Slot Machine</h2>
 
-            <label className="roulette-label">Bet amount</label>
-            <input
-              type="number"
-              min={1}
-              max={totalMoney}
-              value={slotsBetAmount}
-              onChange={e => setSlotsBetAmount(Number(e.target.value || 0))}
-              className="roulette-input"
-            />
+            <label className="roulette-label">Bet amount: {slotsBetAmount}</label>
+            <div style={{ padding: '15px 0' }}>
+              <input
+                type="range"
+                min="1000"
+                step="1000"
+                max={Math.max(1000, totalMoney)}
+                value={slotsBetAmount || 1000}
+                onChange={e => setSlotsBetAmount(Number(e.target.value))}
+                className="western-slider"
+              />
+            </div>
 
             <div className="slots-reels">
               {(slotsResult?.symbols ?? ['7', '7', '7']).map((symbol, index) => (
@@ -567,6 +588,18 @@ export default function Game() {
           </div>
         </div>
       )}
-    </div>
-  )
+
+        {showBlackjack && (
+          <Blackjack 
+            totalMoney={totalMoney}
+            setTotalMoney={(val: number) => {
+              setTotalMoney(val)
+            }}
+            syncMoney={syncMoney}
+            getHeaders={getHeaders}
+            onClose={() => setShowBlackjack(false)}
+          />
+        )}
+      </div>
+    )
 }

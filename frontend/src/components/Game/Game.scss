@@ -213,10 +213,11 @@
   background: linear-gradient(145deg, #2a1d14 0%, #160f0b 100%);
   border: 2px solid #b48a48;
   border-radius: 14px;
-  padding: clamp(10px, 2vh, 24px);
+  padding: clamp(8px, 1.5vh, 24px);
   box-shadow: 0 18px 48px rgba(0,0,0,0.7);
+  height: 98vh;
   max-height: 98vh;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -315,10 +316,11 @@
 
 .roulette-label {
   display: block;
-  margin: clamp(4px, 1vh, 12px) 0 clamp(2px, 0.5vh, 6px);
-  font-size: clamp(0.8rem, 2vh, 0.95rem);
+  margin: clamp(2px, 0.5vh, 12px) 0 clamp(1px, 0.25vh, 6px);
+  font-size: clamp(0.75rem, 1.8vh, 0.95rem);
   letter-spacing: 1px;
   color: #d7c6aa;
+  flex-shrink: 0;
 }
 
 .roulette-input {
@@ -338,16 +340,20 @@
 }
 
 .roulette-board {
-  margin-top: clamp(6px, 1.5vh, 14px);
+  margin-top: clamp(4px, 1vh, 10px);
   display: grid;
   grid-template-columns: clamp(35px, 10vw, 56px) 1fr;
-  gap: clamp(4px, 1vh, 8px);
+  gap: clamp(2px, 0.5vh, 6px);
+  flex: 1;
+  min-height: 0;
 }
 
 .number-grid {
   display: flex;
   flex-direction: column;
   gap: clamp(2px, 0.5vh, 4px);
+  flex: 1;
+  min-height: 0;
 }
 
 .number-row,
@@ -355,13 +361,16 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(2px, 0.5vh, 4px);
+  flex: 1;
+  min-height: 0;
 }
 
 .outside-bets-row {
-  margin-top: clamp(4px, 1vh, 10px);
+  margin-top: clamp(2px, 0.5vh, 6px);
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(4px, 1vh, 6px);
+  gap: clamp(2px, 0.5vh, 6px);
+  min-height: 0;
 }
 
 @media (max-width: 480px) {
@@ -377,15 +386,19 @@
 .roulette-cell {
   border: 1px solid rgba(210, 178, 118, 0.6);
   border-radius: 6px;
-  min-height: clamp(24px, 4.5vh, 34px);
+  height: 100%;
+  min-height: clamp(14px, 2.5vh, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #f6ead2;
   font-family: 'Special Elite', serif;
-  font-size: clamp(0.7rem, 2vh, 0.9rem);
+  font-size: clamp(0.6rem, 1.8vh, 0.85rem);
   letter-spacing: 0.5px;
   background: #2a2018;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-  padding: clamp(2px, 0.5vh, 4px);
+  padding: clamp(1px, 0.25vh, 2px);
   word-break: break-word;
 }
 
@@ -409,7 +422,7 @@
 
 .zero-cell {
   background: linear-gradient(180deg, #2c8d5d 0%, #1f5f40 100%);
-  min-height: clamp(24px, 4.5vh, 34px);
+  min-height: clamp(14px, 2.5vh, 34px);
 }
 
 .outside-cell {
@@ -417,15 +430,15 @@
 }
 
 .selected-bet {
-  margin: clamp(4px, 1vh, 10px) 0 0;
+  margin: clamp(2px, 0.5vh, 10px) 0 0;
   color: #e8d7bc;
-  font-size: clamp(0.75rem, 2vh, 0.95rem);
+  font-size: clamp(0.7rem, 1.8vh, 0.95rem);
 }
 
 .roulette-actions {
   display: flex;
-  gap: 10px;
-  margin-top: clamp(6px, 1.5vh, 16px);
+  gap: clamp(4px, 1vw, 10px);
+  margin-top: clamp(4px, 1vh, 16px);
   
   .close-btn {
     margin-top: 0;
@@ -436,13 +449,13 @@
 
 .roulette-spin-btn {
   flex: 1;
-  padding: clamp(6px, 1.5vh, 12px);
+  padding: clamp(4px, 1vh, 12px);
   border-radius: 8px;
   border: 1px solid #1a4f34;
   background: linear-gradient(180deg, #2f8c60 0%, #216141 100%);
   color: #effff5;
   font-family: 'Rye', cursive;
-  font-size: clamp(0.8rem, 2vh, 1rem);
+  font-size: clamp(0.7rem, 1.8vh, 1rem);
   letter-spacing: 1px;
   cursor: pointer;
 }
@@ -453,22 +466,24 @@
 }
 
 .roulette-error {
-  margin-top: clamp(4px, 1vh, 12px);
+  margin-top: clamp(2px, 0.5vh, 12px);
+  margin-bottom: 0;
   color: #ff9c96;
-  font-size: clamp(0.8rem, 2vh, 0.95rem);
+  font-size: clamp(0.75rem, 1.8vh, 0.95rem);
 }
 
 .roulette-result {
-  margin-top: clamp(6px, 1.5vh, 14px);
-  padding: clamp(6px, 1.5vh, 12px);
+  margin-top: clamp(4px, 1vh, 14px);
+  padding: clamp(4px, 1vh, 12px);
   border: 1px solid rgba(212, 175, 55, 0.35);
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
 }
 
 .roulette-result p {
-  margin: clamp(2px, 0.5vh, 6px) 0;
-  font-size: clamp(0.8rem, 2vh, 1rem);
+  margin: clamp(1px, 0.25vh, 6px) 0;
+  font-size: clamp(0.75rem, 1.8vh, 1rem);
 }
 
 .stats-overlay {
@@ -620,7 +635,7 @@
   border-radius: 8px;
   outline: none;
   box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), 0 1px 2px rgba(255,255,255,0.1);
-  margin-bottom: 20px;
+  margin-bottom: clamp(6px, 2vh, 20px);
 }
 
 .western-slider::-webkit-slider-thumb {

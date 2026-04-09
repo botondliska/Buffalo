@@ -104,8 +104,8 @@ export default function Roulette({
   return (
     <div className="roulette-overlay" onClick={onClose}>
       <div className="roulette-panel" onClick={e => e.stopPropagation()}>
-        <label className="roulette-label">Bet amount: {betPercent}% (฿{new Intl.NumberFormat('en-US').format(actualBetAmount)})</label>
-        <div style={{ padding: '15px 0' }}>
+        <label className="roulette-label" style={{ margin: 0 }}>Bet amount: {betPercent}% (฿{new Intl.NumberFormat('en-US').format(actualBetAmount)})</label>
+        <div style={{ padding: 'clamp(4px, 1vh, 15px) 0', flexShrink: 0 }}>
           <input
             type="range"
             min="1"

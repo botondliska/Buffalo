@@ -146,20 +146,17 @@ export default function Game() {
     amountSpan.textContent = `฿${drop.amount}`
     dropDiv.appendChild(amountSpan)
 
-    // Collection logic for clicking or hovering
     const collect = () => {
       const currentAmount = Number(dropDiv.dataset.amount || 0)
       if (currentAmount > 0) {
         addMoney(currentAmount)
-        dropDiv.dataset.amount = '0' // Prevent multiple collections
+        dropDiv.dataset.amount = '0'
         if (dropDiv.parentNode) dropDiv.parentNode.removeChild(dropDiv)
       }
     }
 
-    // Support both direct click/tap and hover/drag
     dropDiv.addEventListener('pointerdown', collect)
     dropDiv.addEventListener('pointerenter', () => {
-      // Collect on hover, or collect if dragging over (e.buttons > 0 might be useful if we only want dragging to collect, but hovering is also fine)
       collect()
     })
 
@@ -217,7 +214,7 @@ export default function Game() {
       const centerY = rect.top + rect.height / 2
       const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY)
 
-      if (distance > 70) return // Increased radius for easier collection
+      if (distance > 70) return
 
       const amount = Number(item.dataset.amount || 0)
       if (amount > 0) {

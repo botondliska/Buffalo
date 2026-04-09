@@ -33,12 +33,14 @@ export default function Roulette({
   getHeaders: () => Record<string, string>
   onClose: () => void
 }) {
-  const [betAmount, setBetAmount] = useState(1000)
+  const [betPercent, setBetPercent] = useState(1)
   const [betType, setBetType] = useState<RouletteBetType>('color')
   const [betValue, setBetValue] = useState('red')
   const [rouletteBusy, setRouletteBusy] = useState(false)
   const [rouletteError, setRouletteError] = useState('')
   const [rouletteResult, setRouletteResult] = useState<RouletteOutcome | null>(null)
+
+  const actualBetAmount = Math.floor(totalMoney * (betPercent / 100))
 
   function selectBet(type: RouletteBetType, value: string) {
     setBetType(type)
@@ -53,12 +55,12 @@ export default function Roulette({
   async function handleSpinRoulette() {
     setRouletteError('')
 
-    if (betAmount <= 0) {
+    if (actualBetAmount <= 0) {
       setRouletteError('Bet amount must be greater than zero')
       return
     }
 
-    if (betAmount > totalMoney) {
+    if (actualBetAmount > totalMoney) {
       setRouletteError('You do not have enough money for this bet')
       return
     }
@@ -77,7 +79,7 @@ export default function Roulette({
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({
-          bet_amount: betAmount,
+          bet_amount: actualBetAmount,
           bet_type: betType,
           bet_value: betValue,
         }),
@@ -102,15 +104,15 @@ export default function Roulette({
   return (
     <div className="roulette-overlay" onClick={onClose}>
       <div className="roulette-panel" onClick={e => e.stopPropagation()}>
-        <label className="roulette-label">Bet amount: {betAmount}</label>
+        <label className="roulette-label">Bet amount: {betPercent}% (฿{new Intl.NumberFormat('en-US').format(actualBetAmount)})</label>
         <div style={{ padding: '15px 0' }}>
           <input
             type="range"
-            min="1000"
-            step="1000"
-            max={Math.max(1000, totalMoney)}
-            value={betAmount || 1000}
-            onChange={e => setBetAmount(Number(e.target.value))}
+            min="1"
+            step="1"
+            max="100"
+            value={betPercent}
+            onChange={e => setBetPercent(Number(e.target.value))}
             className="western-slider"
           />
         </div>

@@ -23,7 +23,7 @@ export default function Slots({
   getHeaders: () => Record<string, string>
   onClose: () => void
 }) {
-  const [slotsBetAmount, setSlotsBetAmount] = useState(1000)
+  const [slotsBetPercent, setSlotsBetPercent] = useState(1)
   const [slotsBusy, setSlotsBusy] = useState(false)
   const [slotsError, setSlotsError] = useState('')
   const [slotsResult, setSlotsResult] = useState<SlotsOutcome | null>(null)
@@ -31,15 +31,17 @@ export default function Slots({
   const [slotsRolling, setSlotsRolling] = useState(false)
   const [reelStrips, setReelStrips] = useState<string[][]>([['7'], ['7'], ['7']])
 
+  const actualSlotsBetAmount = Math.floor(totalMoney * (slotsBetPercent / 100))
+
   async function handleSpinSlots() {
     setSlotsError('')
 
-    if (slotsBetAmount <= 0) {
+    if (actualSlotsBetAmount <= 0) {
       setSlotsError('Bet amount must be greater than zero')
       return
     }
 
-    if (slotsBetAmount > totalMoney) {
+    if (actualSlotsBetAmount > totalMoney) {
       setSlotsError('You do not have enough money for this bet')
       return
     }
@@ -60,7 +62,7 @@ export default function Slots({
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({
-          bet_amount: slotsBetAmount,
+          bet_amount: actualSlotsBetAmount,
         }),
       })
 
@@ -80,7 +82,6 @@ export default function Slots({
         'LEMON': '🍋'
       }
 
-      // Map backend strings to our emojis for display
       const mappedSymbols = data.symbols.map((sym: string) => symbolMap[sym] || sym)
 
       const newStrips = mappedSymbols.map((targetSym: string) => {
@@ -99,7 +100,6 @@ export default function Slots({
           setSlotsRolling(true)
 
           setTimeout(() => {
-            // Store the mapped symbols back into the result object so it shows correctly in the text summary
             const finalResult = { ...data, symbols: mappedSymbols }
             setSlotsResult(finalResult)
             setTotalMoney(data.new_balance)
@@ -121,15 +121,15 @@ export default function Slots({
       <div className="slots-panel" onClick={e => e.stopPropagation()}>
         <h2>777 Slot Machine</h2>
 
-        <label className="roulette-label">Bet amount: {slotsBetAmount}</label>
+        <label className="roulette-label">Bet amount: {slotsBetPercent}% (฿{new Intl.NumberFormat('en-US').format(actualSlotsBetAmount)})</label>
         <div style={{ padding: '15px 0' }}>
           <input
             type="range"
-            min="1000"
-            step="1000"
-            max={Math.max(1000, totalMoney)}
-            value={slotsBetAmount || 1000}
-            onChange={e => setSlotsBetAmount(Number(e.target.value))}
+            min="1"
+            step="1"
+            max="100"
+            value={slotsBetPercent}
+            onChange={e => setSlotsBetPercent(Number(e.target.value))}
             className="western-slider"
           />
         </div>

@@ -1,11 +1,9 @@
-/* The Desert Background - Now a rich evening sunset / twilight */
 .game-viewport {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  /* Deep elegant sunset */
   background: radial-gradient(circle at 50% 120%, #8c3b24 0%, #4a211b 40%, #150d0f 100%);
   color: #fdf5e6;
   display: flex;
@@ -40,7 +38,7 @@
 .instruction h1 {
   font-family: 'Rye', cursive;
   font-size: clamp(2.5rem, 8vw, 3.5rem);
-  color: #d4af37; /* Gold */
+  color: #d4af37;
   margin: 0;
   text-shadow: 2px 2px 10px rgba(0,0,0,0.8), -1px -1px 0 #5c3c24, 1px -1px 0 #5c3c24, -1px 1px 0 #5c3c24, 1px 1px 0 #5c3c24;
   letter-spacing: clamp(1px, 2vw, 3px);
@@ -65,7 +63,6 @@
   color: #d0b796;
 }
 
-/* Game HUD to manage top buttons */
 .game-hud {
   position: absolute;
   top: 0;
@@ -76,11 +73,11 @@
   justify-content: space-between;
   align-items: flex-start;
   z-index: 20;
-  pointer-events: none; /* Let clicks pass through empty space */
+  pointer-events: none;
 }
 
 .game-hud > *, .game-hud-left > * {
-  pointer-events: auto; /* Re-enable clicks on buttons */
+  pointer-events: auto;
 }
 
 .game-hud-left {
@@ -89,11 +86,10 @@
   flex-wrap: wrap;
 }
 
-/* Floating UI Button - Elegant Pocket Watch / Compass look */
 .stats-trigger {
   padding: clamp(8px, 2vw, 12px) clamp(15px, 3vw, 25px);
   background: linear-gradient(135deg, #3d2314, #1f1109);
-  color: #d4af37; /* Metallic gold */
+  color: #d4af37;
   border: 1px solid #d4af37;
   border-radius: 30px;
   font-family: 'Rye', cursive;
@@ -110,7 +106,6 @@
   pointer-events: none;
 }
 
-/* Collectible Items On Screen */
 .collectible-item {
   position: absolute;
   font-size: 3rem;
@@ -390,7 +385,7 @@
   background: #2a2018;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-  padding: clamp(2px, 0.5vh, 4px); /* Ensure content doesn't break out */
+  padding: clamp(2px, 0.5vh, 4px);
   word-break: break-word;
 }
 
@@ -476,7 +471,6 @@
   font-size: clamp(0.8rem, 2vh, 1rem);
 }
 
-/* Ledger Style Popup */
 .stats-overlay {
   position: fixed;
   top: 0;
@@ -616,9 +610,9 @@
   color: #fff;
   transform: translateY(-1px);
 }
-/* Western-style Range Slider */
+
 .western-slider {
-  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
   height: 12px;
   background: linear-gradient(to right, #8b5a2b, #4a2c11);
@@ -630,7 +624,6 @@
 }
 
 .western-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
   appearance: none;
   width: 24px;
   height: 24px;

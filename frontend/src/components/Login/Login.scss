@@ -21,9 +21,9 @@
 
 .wanted-poster {
   position: relative;
-  background: #dabc94; /* Old aged paper base */
-  color-scheme: dark; /* Tells the browser this section is explicitly light mode */
-  forced-color-adjust: none; /* Prevents OS-level high contrast overriding */
+  background: #dabc94;
+  color-scheme: dark;
+  forced-color-adjust: none;
   padding: clamp(10px, 3vh, 40px) clamp(10px, 3vw, 30px);
   max-width: 650px;
   text-align: center;
@@ -34,8 +34,6 @@
   max-height: 95vh;
   width: 90vw;
   overflow: hidden;
-  
-  /* Flex makes sure internal items distribute well if vertically constrained */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -46,7 +44,7 @@
   font-size: clamp(1.5rem, 6vh, 4.5rem);
   font-weight: bold;
   color: #2e1e12;
-  -webkit-text-fill-color: #2e1e12; /* Hard-forces text color, overriding Auto Dark Mode */
+  -webkit-text-fill-color: #2e1e12;
   margin: 0;
   line-height: 1;
   letter-spacing: 2px;

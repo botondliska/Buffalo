@@ -40,7 +40,7 @@ function calculateScore(hand: Card[]): number {
 export default function Blackjack({
   totalMoney, setTotalMoney, syncMoney, getHeaders, onClose
 }: any) {
-  const [bet, setBet] = useState(1000);
+  const [betPercent, setBetPercent] = useState(1);
   const [deck, setDeck] = useState<Card[]>([]);
   const [playerHand, setPlayerHand] = useState<Card[]>([]);
   const [dealerHand, setDealerHand] = useState<Card[]>([]);
@@ -48,15 +48,17 @@ export default function Blackjack({
   const [message, setMessage] = useState('');
   const [isBusy, setIsBusy] = useState(false);
 
+  const actualBetAmount = Math.floor(totalMoney * (betPercent / 100));
+
   async function handleFinish(status: string, finalMessage: string) {
     setIsBusy(true);
     setGameState('finished');
     setMessage(finalMessage);
     
     let payout = 0;
-    if (status === 'win') payout = bet * 2;
-    if (status === 'blackjack') payout = Math.floor(bet * 2.5);
-    if (status === 'push') payout = bet;
+    if (status === 'win') payout = actualBetAmount * 2;
+    if (status === 'blackjack') payout = Math.floor(actualBetAmount * 2.5);
+    if (status === 'push') payout = actualBetAmount;
 
     await syncMoney();
     
@@ -64,26 +66,26 @@ export default function Blackjack({
       const res = await fetch('https://buffalobn.hu/api/user/blackjack/finish', {
         method: 'POST',
         headers: getHeaders(),
-        body: JSON.stringify({ bet_amount: bet, payout }),
+        body: JSON.stringify({ bet_amount: actualBetAmount, payout }),
       });
       if (res.ok) {
         const data = await res.json();
         setTotalMoney(data.new_balance);
       } else {
-        setTotalMoney((prev: number) => prev - bet + payout);
+        setTotalMoney((prev: number) => prev - actualBetAmount + payout);
       }
     } catch {
-      setTotalMoney((prev: number) => prev - bet + payout);
+      setTotalMoney((prev: number) => prev - actualBetAmount + payout);
     }
     setIsBusy(false);
   }
 
   function deal() {
-    if (bet < 1000) {
-      alert("Minimum bet is 1000 coins.");
+    if (actualBetAmount <= 0) {
+      alert("Bet amount must be greater than zero.");
       return;
     }
-    if (bet > totalMoney) {
+    if (actualBetAmount > totalMoney) {
       alert("Insufficient funds.");
       return;
     }
@@ -187,9 +189,9 @@ export default function Blackjack({
         {gameState === 'idle' ? (
           <div>
             <div className="bj-bet-input">
-                <label className="roulette-label">Bet Amount: {bet}</label>
+                <label className="roulette-label">Bet Amount: {betPercent}% (฿{new Intl.NumberFormat('en-US').format(actualBetAmount)})</label>
                 <div style={{ padding: '20px 0' }}>
-                  <input className="western-slider" type="range" min="1000" max={Math.max(1000, totalMoney)} step="1000" value={bet} onChange={e => setBet(Number(e.target.value))} />
+                  <input className="western-slider" type="range" min="1" max="100" step="1" value={betPercent} onChange={e => setBetPercent(Number(e.target.value))} />
                 </div>
             </div>
             <div className="roulette-actions">

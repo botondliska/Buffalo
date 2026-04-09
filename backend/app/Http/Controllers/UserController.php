@@ -36,7 +36,7 @@ class UserController extends Controller
     public function money(Request $request)
     {
         $request->validate([
-            'amount' => 'required|integer|min:1|max:100000',
+            'amount' => 'required|integer|min:1',
         ]);
 
         $user = $request->user();
@@ -51,7 +51,7 @@ class UserController extends Controller
     public function rouletteSpin(Request $request)
     {
         $data = $request->validate([
-            'bet_amount' => 'required|integer|min:1|max:1000000',
+            'bet_amount' => 'required|integer',
             'bet_type' => 'required|string|in:straight,color,parity,range,dozen,column',
             'bet_value' => 'required',
         ]);
@@ -177,7 +177,7 @@ class UserController extends Controller
     public function slotsSpin(Request $request)
     {
         $data = $request->validate([
-            'bet_amount' => 'required|integer|min:1|max:1000000',
+            'bet_amount' => 'required|integer',
         ]);
 
         $betAmount = (int) $data['bet_amount'];
@@ -251,8 +251,8 @@ class UserController extends Controller
     public function blackjackFinish(Request $request)
     {
         $data = $request->validate([
-            'bet_amount' => 'required|integer|min:1|max:1000000',
-            'payout' => 'required|integer|min:0|max:10000000',
+            'bet_amount' => 'required|integer',
+            'payout' => 'required|integer',
         ]);
 
         $betAmount = (int) $data['bet_amount'];

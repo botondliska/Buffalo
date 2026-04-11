@@ -24,7 +24,7 @@ class UserController extends Controller
     public function click(Request $request)
     {
         $request->validate([
-            'count' => 'required|integer|min:1|max:100' // Max 100 per sync cycle to prevent extreme abuse
+            'count' => 'required|integer|min:1|max:100'
         ]);
 
         $user = $request->user();

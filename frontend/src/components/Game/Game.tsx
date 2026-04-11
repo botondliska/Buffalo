@@ -33,21 +33,21 @@ function MinigameSelector({
         <h2>Choose a Minigame</h2>
         <div className="minigame-selector-grid">
           <button type="button" className="minigame-selector-card roulette-card" onClick={() => onSelect('roulette')}>
-            <img className="minigame-selector-image" src="/images/matu.jpg" alt="Roulette" />
+            <img className="minigame-selector-image" src="/images/roulette.png" alt="Roulette" />
             <span className="minigame-selector-copy">
               <span className="minigame-selector-title">Roulette</span>
               <span className="minigame-selector-subtitle">Single spin, big payout.</span>
             </span>
           </button>
           <button type="button" className="minigame-selector-card slots-card" onClick={() => onSelect('slots')}>
-            <img className="minigame-selector-image" src="/images/oliver.jpg" alt="Slots 777" />
+            <img className="minigame-selector-image" src="/images/slots.png" alt="Slots 777" />
             <span className="minigame-selector-copy">
               <span className="minigame-selector-title">Slots 777</span>
               <span className="minigame-selector-subtitle">Classic reels and combos.</span>
             </span>
           </button>
           <button type="button" className="minigame-selector-card blackjack-card" onClick={() => onSelect('blackjack')}>
-            <img className="minigame-selector-image" src="/images/kata.jpg" alt="Blackjack" />
+            <img className="minigame-selector-image" src="/images/blackjack.png" alt="Blackjack" />
             <span className="minigame-selector-copy">
               <span className="minigame-selector-title">Blackjack</span>
               <span className="minigame-selector-subtitle">Beat the dealer to 21.</span>

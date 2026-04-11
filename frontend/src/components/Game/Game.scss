@@ -86,23 +86,19 @@
   flex-wrap: wrap;
 }
 
-.minigame-menu-wrap {
-  position: relative;
-}
-
 .minigame-menu-trigger {
-  padding: clamp(8px, 2vw, 12px) clamp(15px, 3vw, 22px);
+  width: 85px;
+  height: 85px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(135deg, #8b0000, #000000);
   color: #f5d9d7;
   border: 1px solid #000000;
-  border-radius: 30px;
-  font-family: 'Rye', cursive;
-  font-size: clamp(0.8rem, 2vw, 1rem);
-  letter-spacing: 1px;
+  border-radius: 50%;
   box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.08);
   cursor: pointer;
   transition: all 0.25s ease;
-  text-transform: uppercase;
 }
 
 .minigame-menu-trigger:hover {
@@ -110,40 +106,126 @@
   box-shadow: 0 7px 18px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.1);
 }
 
-.minigame-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  min-width: 180px;
+.minigame-selector-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(3px);
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(212, 175, 55, 0.6);
-  background: linear-gradient(145deg, rgba(42, 29, 20, 0.98) 0%, rgba(22, 15, 11, 0.98) 100%);
-  box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+  align-items: center;
+  justify-content: center;
+  z-index: 130;
 }
 
-.minigame-menu-item {
-  width: 100%;
-  padding: 9px 12px;
-  text-align: left;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  border-radius: 10px;
-  background: rgba(25, 12, 8, 0.65);
-  color: #f1dd86;
+.minigame-selector-window {
+  width: min(94vw, 460px);
+  background: linear-gradient(165deg, #332015 0%, #170d09 100%);
+  border: 2px solid rgba(225, 186, 114, 0.85);
+  border-radius: 18px;
+  padding: clamp(12px, 2.2vh, 24px);
+  box-shadow: 0 24px 56px rgba(0,0,0,0.72), inset 0 0 0 1px rgba(255, 231, 190, 0.2);
+}
+
+.minigame-selector-window h2 {
+  margin: 0 0 14px;
   font-family: 'Rye', cursive;
-  font-size: 0.9rem;
+  font-size: clamp(1.2rem, 3.2vh, 1.8rem);
+  color: #f1dd86;
+  text-align: center;
+}
+
+.minigame-selector-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.minigame-selector-card {
+  width: 100%;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: #2a1710;
+  font-family: 'Rye', cursive;
+  font-size: 1rem;
   letter-spacing: 0.5px;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.minigame-menu-item:hover {
-  transform: translateX(2px);
-  background: rgba(50, 28, 18, 0.9);
-  border-color: rgba(241, 221, 134, 0.7);
+.minigame-selector-card:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.minigame-selector-image {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  flex-shrink: 0;
+}
+
+.minigame-selector-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.minigame-selector-title {
+  color: #fff6df;
+  font-size: 1.05rem;
+}
+
+.minigame-selector-subtitle {
+  font-family: 'Special Elite', serif;
+  color: rgba(255, 247, 223, 0.88);
+  font-size: 0.82rem;
+  letter-spacing: 0.3px;
+}
+
+.roulette-card {
+  background: linear-gradient(135deg, rgba(132, 16, 20, 0.96) 0%, rgba(86, 11, 15, 0.96) 100%);
+  border-color: rgba(255, 169, 169, 0.55);
+}
+
+.roulette-card:hover {
+  border-color: rgba(255, 205, 205, 0.95);
+}
+
+.slots-card {
+  background: linear-gradient(135deg, rgba(70, 25, 142, 0.96) 0%, rgba(42, 16, 89, 0.96) 100%);
+  border-color: rgba(204, 162, 255, 0.55);
+}
+
+.slots-card:hover {
+  border-color: rgba(226, 204, 255, 0.95);
+}
+
+.blackjack-card {
+  background: linear-gradient(135deg, rgba(10, 111, 66, 0.96) 0%, rgba(8, 71, 42, 0.96) 100%);
+  border-color: rgba(156, 246, 209, 0.55);
+}
+
+.blackjack-card:hover {
+  border-color: rgba(198, 255, 232, 0.95);
+}
+
+@media (max-width: 540px) {
+  .minigame-selector-image {
+    width: 56px;
+    height: 56px;
+  }
+
+  .minigame-selector-title {
+    font-size: 0.95rem;
+  }
 }
 
 .stats-trigger {

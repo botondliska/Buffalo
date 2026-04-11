@@ -182,7 +182,7 @@ class UserController extends Controller
 
         $betAmount = (int) $data['bet_amount'];
 
-        $reel = ['7', 'BAR', 'BELL', 'STAR', 'CHERRY', 'LEMON', 'BAR', 'CHERRY', 'LEMON', 'BELL'];
+        $reel = ['7', 'BAR', 'BELL', 'STAR', 'CHERRY', 'LEMON', 'CHERRY', 'STAR', 'LEMON', 'BELL'];
         $symbols = [
             $reel[random_int(0, count($reel) - 1)],
             $reel[random_int(0, count($reel) - 1)],
@@ -264,7 +264,7 @@ class UserController extends Controller
             return response()->json(['error' => 'Insufficient funds'], 400);
         }
 
-        $newBalance = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $betAmount, $payout) {
+        $newBalance = DB::transaction(function () use ($user, $betAmount, $payout) {
             $user->decrement('total_money', $betAmount);
             $user->increment('total_money', $payout);
             return $user->fresh()->total_money;

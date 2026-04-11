@@ -13,9 +13,9 @@ type MoneyDropSpec = {
 }
 
 const MONEY_DROPS: MoneyDropSpec[] = [
-  { id: 'matu', amount: 1000, chance: 0.10, icon: '/images/matu.jpg' },
-  { id: 'oliver', amount: 1000, chance: 0.10, icon: '/images/oliver.jpg' },
-  { id: 'kata', amount: 1000, chance: 0.10, icon: '/images/kata.jpg' },
+  { id: 'matu', amount: 1000, chance: 0.1, icon: '/images/matu.jpg' },
+  { id: 'oliver', amount: 1000, chance: 0.1, icon: '/images/oliver.jpg' },
+  { id: 'kata', amount: 1000, chance: 0.1, icon: '/images/kata.jpg' },
 ]
 
 type MinigameKey = 'roulette' | 'slots' | 'blackjack'
@@ -176,7 +176,6 @@ export default function Game() {
     dropDiv.className = 'collectible-item'
     dropDiv.style.left = `${x}px`
     dropDiv.style.top = `${y}px`
-    dropDiv.setAttribute('data-amount', String(drop.amount))
 
     const iconImg = document.createElement('img')
     iconImg.src = drop.icon
@@ -307,7 +306,7 @@ export default function Game() {
         </div>
 
         <button type="button" className="stats-trigger money-display" aria-label="Accumulated money">
-          Buffalo: ฿{moneyLabel}
+          ฿ {moneyLabel}
         </button>
       </div>
 

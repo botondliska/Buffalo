@@ -86,6 +86,66 @@
   flex-wrap: wrap;
 }
 
+.minigame-menu-wrap {
+  position: relative;
+}
+
+.minigame-menu-trigger {
+  padding: clamp(8px, 2vw, 12px) clamp(15px, 3vw, 22px);
+  background: linear-gradient(135deg, #8b0000, #000000);
+  color: #f5d9d7;
+  border: 1px solid #000000;
+  border-radius: 30px;
+  font-family: 'Rye', cursive;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  letter-spacing: 1px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.08);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-transform: uppercase;
+}
+
+.minigame-menu-trigger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.1);
+}
+
+.minigame-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  background: linear-gradient(145deg, rgba(42, 29, 20, 0.98) 0%, rgba(22, 15, 11, 0.98) 100%);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+}
+
+.minigame-menu-item {
+  width: 100%;
+  padding: 9px 12px;
+  text-align: left;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 10px;
+  background: rgba(25, 12, 8, 0.65);
+  color: #f1dd86;
+  font-family: 'Rye', cursive;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.minigame-menu-item:hover {
+  transform: translateX(2px);
+  background: rgba(50, 28, 18, 0.9);
+  border-color: rgba(241, 221, 134, 0.7);
+}
+
 .stats-trigger {
   padding: clamp(8px, 2vw, 12px) clamp(15px, 3vw, 25px);
   background: linear-gradient(135deg, #3d2314, #1f1109);
@@ -160,7 +220,7 @@
 .roulette-trigger {
   padding: clamp(8px, 2vw, 12px) clamp(15px, 3vw, 22px);
   background: linear-gradient(135deg, #8b0000, #000000);
-  color: #000000;
+  color: #f5d9d7;
   border: 1px solid #000000;
   border-radius: 30px;
   font-family: 'Rye', cursive;

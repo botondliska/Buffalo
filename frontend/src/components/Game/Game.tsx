@@ -24,9 +24,11 @@ export default function Game() {
   const [showRoulette, setShowRoulette] = useState(false)
   const [showSlots, setShowSlots] = useState(false)
   const [showBlackjack, setShowBlackjack] = useState(false)
+  const [showMinigameMenu, setShowMinigameMenu] = useState(false)
 
   const navigate = useNavigate()
   const viewportRef = useRef<HTMLDivElement>(null)
+  const minigameMenuRef = useRef<HTMLDivElement>(null)
   const unsavedClicksRef = useRef(0)
   const unsavedMoneyRef = useRef(0)
   const rollingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -112,6 +114,20 @@ export default function Game() {
     }
   }, [navigate, syncClicks, syncMoney])
 
+  useEffect(() => {
+    function handleDocumentPointerDown(e: PointerEvent) {
+      if (!showMinigameMenu) return
+      const target = e.target as Node
+      if (minigameMenuRef.current?.contains(target)) return
+      setShowMinigameMenu(false)
+    }
+
+    document.addEventListener('pointerdown', handleDocumentPointerDown)
+    return () => {
+      document.removeEventListener('pointerdown', handleDocumentPointerDown)
+    }
+  }, [showMinigameMenu])
+
   const addMoney = useCallback((amount: number) => {
     setTotalMoney(prev => prev + amount)
     unsavedMoneyRef.current += amount
@@ -179,11 +195,18 @@ export default function Game() {
     })
   }, [spawnMoneyDrop])
 
+  function openMinigame(game: 'roulette' | 'slots' | 'blackjack') {
+    setShowRoulette(game === 'roulette')
+    setShowSlots(game === 'slots')
+    setShowBlackjack(game === 'blackjack')
+    setShowMinigameMenu(false)
+  }
+
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (showRoulette || showSlots) return
+    if (showRoulette || showSlots || showBlackjack) return
 
     const target = e.target as HTMLElement
-    if (target.closest('.stats-trigger') || target.closest('.roulette-trigger') || target.closest('.roulette-panel') || target.closest('.slots-trigger') || target.closest('.slots-panel')) return
+    if (target.closest('.stats-trigger') || target.closest('.minigame-menu-trigger') || target.closest('.minigame-menu') || target.closest('.roulette-panel') || target.closest('.slots-panel') || target.closest('.blackjack-panel')) return
 
     isDraggingRef.current = true
 
@@ -201,7 +224,7 @@ export default function Game() {
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (showRoulette || showSlots) return
+    if (showRoulette || showSlots || showBlackjack) return
     if (!isDraggingRef.current) return
 
     const viewport = viewportRef.current
@@ -241,41 +264,32 @@ export default function Game() {
     >
       <div className="game-hud">
         <div className="game-hud-left">
-          <button
-            type="button"
-            className="roulette-trigger"
-            onClick={() => {
-              setShowSlots(false)
-              setShowRoulette(prev => !prev)
-            }}
-          >
-            Roulette
-          </button>
-
-          <button
-            type="button"
-            className="slots-trigger"
-            onClick={() => {
-              setShowRoulette(false)
-                setShowBlackjack(false)
-                setShowSlots(prev => !prev)
-              }}
-            >
-              Slots 777
-            </button>
-
+          <div className="minigame-menu-wrap" ref={minigameMenuRef}>
             <button
               type="button"
-              className="slots-trigger"
-              onClick={() => {
-                setShowRoulette(false)
-                setShowSlots(false)
-                setShowBlackjack(prev => !prev)
-              }}
+              className="minigame-menu-trigger"
+              onClick={() => setShowMinigameMenu(prev => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={showMinigameMenu}
             >
-              Blackjack
+              Minigames
             </button>
+
+            {showMinigameMenu && (
+              <div className="minigame-menu" role="menu" aria-label="Minigames">
+                <button type="button" className="minigame-menu-item" role="menuitem" onClick={() => openMinigame('roulette')}>
+                  Roulette
+                </button>
+                <button type="button" className="minigame-menu-item" role="menuitem" onClick={() => openMinigame('slots')}>
+                  Slots 777
+                </button>
+                <button type="button" className="minigame-menu-item" role="menuitem" onClick={() => openMinigame('blackjack')}>
+                  Blackjack
+                </button>
+              </div>
+            )}
           </div>
+        </div>
 
         <button type="button" className="stats-trigger money-display" aria-label="Accumulated money">
           Buffalo: ฿{moneyLabel}

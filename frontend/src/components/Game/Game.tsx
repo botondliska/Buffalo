@@ -176,6 +176,7 @@ export default function Game() {
     dropDiv.className = 'collectible-item'
     dropDiv.style.left = `${x}px`
     dropDiv.style.top = `${y}px`
+    dropDiv.dataset.amount = drop.amount.toString()
 
     const iconImg = document.createElement('img')
     iconImg.src = drop.icon

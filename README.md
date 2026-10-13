@@ -1,23 +1,55 @@
-# Buffalo
+# Buffalo!
 
-Buffalo! is a casual clicker game, where you have to click the screen and collect the rewards in order to exchange those rewards into real life, FAKE currency used by team Buffalo in an event called "Budaörsi Napok"
+A Buffalo! egy szórakoztató clicker játék, ahol a játékosok az oldal kattintgatásával gyűjthetnek virtuális pénz, amellyel további mini-játékokat tudnak játszani az oldalon.
 
-## Run locally
+## Projekt Áttekintés
 
+A Buffalo! egy modern webalkalmazás, amely egy **React TypeScript** frontend-ből és egy **Laravel PHP** backend-ből áll.
+
+### Fő Funkciók
+
+- **Screen-dragging játékmechanika**: Egyszerű, de addiktív mechanika, amellyel a játékos pénzt tud szerezni.
+- **Véletlenszerű jutalmak**: Bizonyos eséllyel különböző jutalmak jelennek meg véletlen szereplők arcképeivel
+- **Minijátékok**:
+  - **Rulett**
+  - **Slots 777**
+  - **Blackjack**
+  - **Texas Hold'em**: többjátékos póker lobbival és csatlakozási kóddal
+- **Szerveroldali játéklogika**: minden nyeremény és pénzmozgás a szerveren dől el
+- **Felhasználói statisztikák**: Információk az összes kattintásról és gyűjtött pénzről
+- **Autentikáció**: Bejelentkezés és regisztráció Sanctum tokenekkel, opcionálisan Google fiókkal
+
+## Technológiai Stack
+
+### Frontend
+- **React 19**, TypeScript, Vite
+
+### Backend
+- **Laravel 12**
+- **SQLite**
+
+## Telepítés & Futtatás
+
+### Backend Telepítés
 ```bash
 cd backend
 composer setup
 php artisan serve
 ```
 
+### Frontend Telepítés
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and log in as `testuser` / `password`, or register.
+Nyisd meg a http://localhost:5173 címet, és lépj be a `testuser` / `password` fiókkal, vagy regisztrálj.
 
-Google sign-in is optional: set `GOOGLE_CLIENT_ID` (and `GOOGLE_CA_BUNDLE` if PHP has no CA bundle) in `backend/.env`.
+A Google bejelentkezés opcionális: állítsd be a `GOOGLE_CLIENT_ID` értéket (és ha a PHP-nak nincs CA tanúsítványcsomagja, a `GOOGLE_CA_BUNDLE` értéket) a `backend/.env` fájlban.
 
-Tests: `cd backend && php artisan test`
+### Tesztek
+```bash
+cd backend
+php artisan test
+```

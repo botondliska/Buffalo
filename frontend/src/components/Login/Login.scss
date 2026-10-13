@@ -174,3 +174,36 @@ input:focus {
   color: #000;
   text-decoration-style: solid;
 }
+
+.oauth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: clamp(4px, 1.2vh, 12px) 0;
+  color: #3b2618;
+  font-family: 'Special Elite', serif;
+  font-size: clamp(0.7rem, 1.8vh, 1rem);
+}
+
+.oauth-divider::before,
+.oauth-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 2px dashed #3b2618;
+}
+
+.google-signin {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.oauth-divider[hidden],
+.google-signin[hidden] {
+  display: none;
+}
+
+.toggle-row {
+  margin-top: clamp(4px, 1.5vh, 15px);
+  text-align: center;
+}

@@ -1,63 +1,47 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
-import './Game.scss'
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
+import { useGameSync } from '../../hooks/useGameSync'
 import Blackjack from './Blackjack'
+import { money, type MinigameProps } from './minigame'
+import Poker from './Poker'
 import Roulette from './Roulette'
 import Slots from './Slots'
+import './Game.scss'
 
-type MoneyDropSpec = {
-  id: string
-  amount: number
-  chance: number
-  icon: string
-}
+const MONEY_DROPS = [
+  { amount: 1000, icon: '/images/matu.jpg' },
+  { amount: 1000, icon: '/images/oliver.jpg' },
+  { amount: 1000, icon: '/images/kata.jpg' },
+]
+const DROP_LIFETIME_MS = 5000
+const ROLL_INTERVAL_MS = 100
+const COLLECT_RADIUS = 70
+const SPAWN_PADDING = 60
 
-const MONEY_DROPS: MoneyDropSpec[] = [
-  { id: 'matu', amount: 1000, chance: 0.1, icon: '/images/matu.jpg' },
-  { id: 'oliver', amount: 1000, chance: 0.1, icon: '/images/oliver.jpg' },
-  { id: 'kata', amount: 1000, chance: 0.1, icon: '/images/kata.jpg' },
+const MINIGAMES: { key: string; title: string; subtitle: string; image: string; Component: ComponentType<MinigameProps> }[] = [
+  { key: 'roulette', title: 'Roulette', subtitle: 'Single spin, big payout.', image: '/images/roulette.png', Component: Roulette },
+  { key: 'slots', title: 'Slots 777', subtitle: 'Classic reels and combos.', image: '/images/slots.png', Component: Slots },
+  { key: 'blackjack', title: 'Blackjack', subtitle: 'Beat the dealer to 21.', image: '/images/blackjack.png', Component: Blackjack },
+  { key: 'poker', title: "Texas Hold'em", subtitle: 'Multiplayer poker with friends.', image: '/images/poker.svg', Component: Poker },
 ]
 
-type MinigameKey = 'roulette' | 'slots' | 'blackjack'
-
-function MinigameSelector({
-  onClose,
-  onSelect,
-}: {
-  onClose: () => void
-  onSelect: (game: MinigameKey) => void
-}) {
+function MinigameMenu({ onSelect, onClose }: { onSelect: (key: string) => void; onClose: () => void }) {
   return (
-    <div className="minigame-selector-overlay" onClick={onClose}>
+    <div className="minigame-overlay" onClick={onClose}>
       <div className="minigame-selector-window" onClick={e => e.stopPropagation()}>
         <h2>Choose a Minigame</h2>
         <div className="minigame-selector-grid">
-          <button type="button" className="minigame-selector-card roulette-card" onClick={() => onSelect('roulette')}>
-            <img className="minigame-selector-image" src="/images/roulette.png" alt="Roulette" />
-            <span className="minigame-selector-copy">
-              <span className="minigame-selector-title">Roulette</span>
-              <span className="minigame-selector-subtitle">Single spin, big payout.</span>
-            </span>
-          </button>
-          <button type="button" className="minigame-selector-card slots-card" onClick={() => onSelect('slots')}>
-            <img className="minigame-selector-image" src="/images/slots.png" alt="Slots 777" />
-            <span className="minigame-selector-copy">
-              <span className="minigame-selector-title">Slots 777</span>
-              <span className="minigame-selector-subtitle">Classic reels and combos.</span>
-            </span>
-          </button>
-          <button type="button" className="minigame-selector-card blackjack-card" onClick={() => onSelect('blackjack')}>
-            <img className="minigame-selector-image" src="/images/blackjack.png" alt="Blackjack" />
-            <span className="minigame-selector-copy">
-              <span className="minigame-selector-title">Blackjack</span>
-              <span className="minigame-selector-subtitle">Beat the dealer to 21.</span>
-            </span>
-          </button>
+          {MINIGAMES.map(game => (
+            <button type="button" key={game.key} className={`minigame-selector-card minigame-${game.key}`} onClick={() => onSelect(game.key)}>
+              <img src={game.image} alt={game.title} />
+              <span>
+                <span className="minigame-selector-title">{game.title}</span>
+                <span className="minigame-selector-subtitle">{game.subtitle}</span>
+              </span>
+            </button>
+          ))}
         </div>
         <div className="roulette-actions">
-          <button type="button" className="close-btn" onClick={onClose}>
-            Close
-          </button>
+          <button type="button" className="close-btn" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>
@@ -65,295 +49,90 @@ function MinigameSelector({
 }
 
 export default function Game() {
-  const [totalMoney, setTotalMoney] = useState(0)
-  const [totalTaps, setTotalTaps] = useState(0)
-  const [showRoulette, setShowRoulette] = useState(false)
-  const [showSlots, setShowSlots] = useState(false)
-  const [showBlackjack, setShowBlackjack] = useState(false)
-  const [showMinigameMenu, setShowMinigameMenu] = useState(false)
-
-  const navigate = useNavigate()
+  const { totalMoney, setTotalMoney, totalTaps, addMoney, nextRoll, syncProgress } = useGameSync()
+  const [screen, setScreen] = useState<string | null>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
-  const unsavedClicksRef = useRef(0)
-  const unsavedMoneyRef = useRef(0)
-  const rollingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const isDraggingRef = useRef(false)
+  const rollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  function getHeaders(): Record<string, string> {
-    const token = localStorage.getItem('token')
-    return {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    }
+  const stopRolling = () => {
+    if (rollingRef.current) clearInterval(rollingRef.current)
+    rollingRef.current = null
   }
 
-  const syncClicks = useCallback(async () => {
-    if (unsavedClicksRef.current <= 0) return
+  useEffect(() => stopRolling, [])
 
-    const clicksToSend = unsavedClicksRef.current
-    unsavedClicksRef.current = 0
-
-    try {
-      const res = await fetch('https://buffalobn.hu/api/user/click', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({ count: clicksToSend }),
-      })
-      if (!res.ok) throw new Error()
-    } catch {
-      console.error('Failed to sync clicks to backend')
-      unsavedClicksRef.current += clicksToSend
-    }
-  }, [])
-
-  const syncMoney = useCallback(async (): Promise<boolean> => {
-    if (unsavedMoneyRef.current <= 0) return true
-
-    const moneyToSend = unsavedMoneyRef.current
-    unsavedMoneyRef.current = 0
-
-    try {
-      const res = await fetch('https://buffalobn.hu/api/user/money', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({ amount: moneyToSend }),
-      })
-      if (!res.ok) throw new Error()
-      return true
-    } catch {
-      console.error('Failed to sync money to backend')
-      unsavedMoneyRef.current += moneyToSend
-      return false
-    }
-  }, [])
-
-  useEffect(() => {
-    async function fetchProgress() {
-      try {
-        const res = await fetch('https://buffalobn.hu/api/user/money', {
-          headers: getHeaders(),
-        })
-        if (!res.ok) throw new Error()
-
-        const data = await res.json()
-        setTotalMoney(data.money || 0)
-        setTotalTaps(data.totalTaps || 0)
-      } catch {
-        localStorage.removeItem('token')
-        navigate('/')
-      }
-    }
-
-    fetchProgress()
-    const interval = setInterval(() => {
-      void syncClicks()
-      void syncMoney()
-    }, 2000)
-
-    return () => {
-      clearInterval(interval)
-      if (rollingIntervalRef.current) clearInterval(rollingIntervalRef.current)
-      void syncClicks()
-      void syncMoney()
-    }
-  }, [navigate, syncClicks, syncMoney])
-
-  const addMoney = useCallback((amount: number) => {
-    setTotalMoney(prev => prev + amount)
-    unsavedMoneyRef.current += amount
-  }, [])
-
-  const spawnMoneyDrop = useCallback((drop: MoneyDropSpec) => {
-    const viewport = viewportRef.current
-    if (!viewport) return
-
-    const padding = 60
-    const x = padding + Math.random() * (window.innerWidth - padding * 2)
-    const y = padding + Math.random() * (window.innerHeight - padding * 2)
-
-    const dropDiv = document.createElement('div')
-    dropDiv.className = 'collectible-item'
-    dropDiv.style.left = `${x}px`
-    dropDiv.style.top = `${y}px`
-
-    const iconImg = document.createElement('img')
-    iconImg.src = drop.icon
-    iconImg.alt = 'drop'
-    iconImg.style.width = '64px'
-    iconImg.style.height = '64px'
-    iconImg.style.objectFit = 'cover'
-    iconImg.style.borderRadius = '50%'
-    iconImg.style.pointerEvents = 'none'
-    iconImg.style.boxShadow = '0 4px 8px rgba(0,0,0,0.5)'
-    dropDiv.appendChild(iconImg)
-
-    const amountSpan = document.createElement('span')
-    amountSpan.className = 'money-chip'
-    amountSpan.textContent = `฿${drop.amount}`
-    dropDiv.appendChild(amountSpan)
-
-    const collect = () => {
-      const currentAmount = Number(dropDiv.dataset.amount || 0)
-      if (currentAmount > 0) {
-        addMoney(currentAmount)
-        dropDiv.dataset.amount = '0'
-        if (dropDiv.parentNode) dropDiv.parentNode.removeChild(dropDiv)
-      }
-    }
-
-    dropDiv.addEventListener('pointerdown', collect)
-    dropDiv.addEventListener('pointerenter', () => {
-      collect()
-    })
-
-    viewport.appendChild(dropDiv)
-
-    setTimeout(() => {
-      if (dropDiv.parentNode) dropDiv.parentNode.removeChild(dropDiv)
-    }, 5000)
+  const collect = useCallback((drop: HTMLElement) => {
+    const amount = Number(drop.dataset.amount)
+    if (amount > 0) addMoney(amount)
+    drop.dataset.amount = '0'
+    drop.remove()
   }, [addMoney])
 
-  const rollMoneyDrops = useCallback(() => {
-    setTotalTaps(prev => prev + 1)
-    unsavedClicksRef.current += 1
+  const spawnDrop = useCallback(({ amount, icon }: (typeof MONEY_DROPS)[number]) => {
+    const drop = document.createElement('div')
+    drop.className = 'collectible-item'
+    drop.style.left = `${SPAWN_PADDING + Math.random() * (window.innerWidth - SPAWN_PADDING * 2)}px`
+    drop.style.top = `${SPAWN_PADDING + Math.random() * (window.innerHeight - SPAWN_PADDING * 2)}px`
+    drop.dataset.amount = String(amount)
+    drop.innerHTML = `<img src="${icon}" alt="drop"><span>${money(amount)}</span>`
+    drop.addEventListener('pointerdown', () => collect(drop))
+    drop.addEventListener('pointerenter', () => collect(drop))
+    viewportRef.current?.appendChild(drop)
+    setTimeout(() => drop.remove(), DROP_LIFETIME_MS)
+  }, [collect])
 
-    MONEY_DROPS.forEach(drop => {
-      if (Math.random() < drop.chance) {
-        spawnMoneyDrop(drop)
-      }
-    })
-  }, [spawnMoneyDrop])
-
-  function openMinigame(game: MinigameKey) {
-    setShowRoulette(game === 'roulette')
-    setShowSlots(game === 'slots')
-    setShowBlackjack(game === 'blackjack')
-    setShowMinigameMenu(false)
-  }
+  const roll = useCallback(() => {
+    nextRoll()?.forEach(index => MONEY_DROPS[index] && spawnDrop(MONEY_DROPS[index]))
+  }, [nextRoll, spawnDrop])
 
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (showRoulette || showSlots || showBlackjack || showMinigameMenu) return
+    if (screen || (e.target as HTMLElement).closest('.game-hud')) return
 
-    const target = e.target as HTMLElement
-    if (target.closest('.stats-trigger') || target.closest('.minigame-menu-trigger') || target.closest('.minigame-selector-window') || target.closest('.roulette-panel') || target.closest('.slots-panel') || target.closest('.blackjack-panel')) return
-
-    isDraggingRef.current = true
-
-    if (rollingIntervalRef.current) clearInterval(rollingIntervalRef.current)
-    rollMoneyDrops()
-    rollingIntervalRef.current = setInterval(rollMoneyDrops, 100)
-  }
-
-  function handlePointerUp() {
-    isDraggingRef.current = false
-
-    if (!rollingIntervalRef.current) return
-    clearInterval(rollingIntervalRef.current)
-    rollingIntervalRef.current = null
+    stopRolling()
+    roll()
+    rollingRef.current = setInterval(roll, ROLL_INTERVAL_MS)
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (showRoulette || showSlots || showBlackjack) return
-    if (!isDraggingRef.current) return
+    if (screen || !rollingRef.current) return
 
-    const viewport = viewportRef.current
-    if (!viewport) return
-
-    const items = viewport.querySelectorAll<HTMLElement>('.collectible-item')
-
-    items.forEach(item => {
-      const rect = item.getBoundingClientRect()
-      const centerX = rect.left + rect.width / 2
-      const centerY = rect.top + rect.height / 2
-      const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY)
-
-      if (distance > 70) return
-
-      const amount = Number(item.dataset.amount || 0)
-      if (amount > 0) {
-        addMoney(amount)
-        item.dataset.amount = '0'
+    viewportRef.current?.querySelectorAll<HTMLElement>('.collectible-item').forEach(drop => {
+      const rect = drop.getBoundingClientRect()
+      if (Math.hypot(e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - rect.height / 2) <= COLLECT_RADIUS) {
+        collect(drop)
       }
-
-      item.remove()
     })
   }
 
-  const moneyLabel = new Intl.NumberFormat('en-US').format(totalMoney)
+  const ActiveGame = MINIGAMES.find(game => game.key === screen)?.Component
 
   return (
     <div
       className="game-viewport"
       ref={viewportRef}
       onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerUp={stopRolling}
+      onPointerLeave={stopRolling}
+      onPointerCancel={stopRolling}
       onPointerMove={handlePointerMove}
     >
       <div className="game-hud">
-        <div className="game-hud-left">
-          <button
-            type="button"
-            className="minigame-menu-trigger"
-            onClick={() => setShowMinigameMenu(true)}
-            aria-haspopup="dialog"
-            aria-expanded={showMinigameMenu}
-          >
-            <img src="/images/casino_icon.png" alt="Casino Icon" />
-          </button>
-        </div>
-
-        <button type="button" className="stats-trigger money-display" aria-label="Accumulated money">
-          ฿ {moneyLabel}
+        <button type="button" className="minigame-menu-trigger" onClick={() => setScreen('menu')} aria-haspopup="dialog">
+          <img src="/images/casino_icon.png" alt="Minigames" />
         </button>
+        <div className="money-display" aria-label="Accumulated money">{money(totalMoney)}</div>
       </div>
 
       <div className="instruction">
         <h1>BUFFALO</h1>
         <p>Touch and drag to collect cash drops</p>
-        <p className="attempts">All-time rolls: {totalTaps}</p>
+        <p className="attempts">All-time taps: {totalTaps}</p>
       </div>
 
-      {showMinigameMenu && (
-        <MinigameSelector
-          onClose={() => setShowMinigameMenu(false)}
-          onSelect={openMinigame}
-        />
+      {screen === 'menu' && <MinigameMenu onSelect={setScreen} onClose={() => setScreen(null)} />}
+      {ActiveGame && (
+        <ActiveGame totalMoney={totalMoney} setTotalMoney={setTotalMoney} syncProgress={syncProgress} onClose={() => setScreen(null)} />
       )}
-
-      {showRoulette && (
-        <Roulette
-          totalMoney={totalMoney}
-          setTotalMoney={setTotalMoney}
-          syncMoney={syncMoney}
-          getHeaders={getHeaders}
-          onClose={() => setShowRoulette(false)}
-        />
-      )}
-
-      {showSlots && (
-        <Slots
-          totalMoney={totalMoney}
-          setTotalMoney={setTotalMoney}
-          syncMoney={syncMoney}
-          getHeaders={getHeaders}
-          onClose={() => setShowSlots(false)}
-        />
-      )}
-
-        {showBlackjack && (
-          <Blackjack 
-            totalMoney={totalMoney}
-            setTotalMoney={(val: number) => {
-              setTotalMoney(val)
-            }}
-            syncMoney={syncMoney}
-            getHeaders={getHeaders}
-            onClose={() => setShowBlackjack(false)}
-          />
-        )}
-      </div>
-    )
+    </div>
+  )
 }

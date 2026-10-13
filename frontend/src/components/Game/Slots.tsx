@@ -1,191 +1,105 @@
 import { useState } from 'react'
+import { apiPost, errorMessage } from '../../lib/api'
+import { money, useWager, type MinigameProps } from './minigame'
+import WagerSlider from './WagerSlider'
 
 type SlotsOutcome = {
   symbols: string[]
   won: boolean
-  win_type: string
-  bet_amount: number
-  payout_ratio: number
   payout: number
   new_balance: number
 }
 
-export default function Slots({
-  totalMoney,
-  setTotalMoney,
-  syncMoney,
-  getHeaders,
-  onClose,
-}: {
-  totalMoney: number
-  setTotalMoney: (val: number) => void
-  syncMoney: () => Promise<boolean>
-  getHeaders: () => Record<string, string>
-  onClose: () => void
-}) {
-  const [slotsBetPercent, setSlotsBetPercent] = useState(1)
-  const [slotsBusy, setSlotsBusy] = useState(false)
-  const [slotsError, setSlotsError] = useState('')
-  const [slotsResult, setSlotsResult] = useState<SlotsOutcome | null>(null)
-  
-  const [slotsRolling, setSlotsRolling] = useState(false)
-  const [reelStrips, setReelStrips] = useState<string[][]>([['7'], ['7'], ['7']])
+const SYMBOL_ICONS: Record<string, string> = { '7': '7', BAR: 'BAR', BELL: '🔔', STAR: '⭐', CHERRY: '🍒', LEMON: '🍋' }
+const ICONS = Object.values(SYMBOL_ICONS)
+const STRIP_LENGTH = 20
+const SPIN_MS = 3000
+const PAYTABLE = [
+  '777 = 100:1',
+  'BAR BAR BAR = 40:1',
+  'BELL BELL BELL = 25:1',
+  'STAR STAR STAR = 15:1',
+  'CHERRY CHERRY CHERRY = 10:1',
+  'LEMON LEMON LEMON = 6:1',
+  'Any two 7 = 5:1',
+  'Any pair = 2:1',
+  'Any cherry = 1:1',
+]
 
-  const actualSlotsBetAmount = Math.floor(totalMoney * (slotsBetPercent / 100))
+const randomIcon = () => ICONS[Math.floor(Math.random() * ICONS.length)]
 
-  async function handleSpinSlots() {
-    setSlotsError('')
+export default function Slots({ totalMoney, setTotalMoney, syncProgress, onClose }: MinigameProps) {
+  const wager = useWager({ totalMoney, syncProgress })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [result, setResult] = useState<SlotsOutcome | null>(null)
+  const [rolling, setRolling] = useState(false)
+  const [reelStrips, setReelStrips] = useState([['7'], ['7'], ['7']])
 
-    if (actualSlotsBetAmount <= 0) {
-      setSlotsError('Bet amount must be greater than zero')
-      return
-    }
-
-    if (actualSlotsBetAmount > totalMoney) {
-      setSlotsError('You do not have enough money for this bet')
-      return
-    }
-
-    setSlotsBusy(true)
-    setSlotsResult(null)
-    setSlotsError('')
-
-    const moneySynced = await syncMoney()
-    if (!moneySynced) {
-      setSlotsBusy(false)
-      setSlotsError('Could not sync collected money. Try again in a moment.')
-      return
-    }
+  async function spin() {
+    setBusy(true)
+    setError('')
+    setResult(null)
 
     try {
-      const res = await fetch('https://buffalobn.hu/api/user/slots/spin', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({
-          bet_amount: actualSlotsBetAmount,
-        }),
-      })
+      await wager.ensurePlaceable()
+      const data = await apiPost<SlotsOutcome>('/user/slots/spin', { bet_amount: wager.amount })
+      const icons = data.symbols.map(symbol => SYMBOL_ICONS[symbol] ?? symbol)
 
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.message || 'Slots spin failed')
-      }
-
-      const SYMBOLS = ['7', 'BAR', '🔔', '⭐', '🍒', '🍋']
-      const symbolMap: Record<string, string> = {
-        '7': '7',
-        'BAR': 'BAR',
-        'BELL': '🔔',
-        'STAR': '⭐',
-        'CHERRY': '🍒',
-        'LEMON': '🍋'
-      }
-
-      const mappedSymbols = data.symbols.map((sym: string) => symbolMap[sym] || sym)
-
-      const newStrips = mappedSymbols.map((targetSym: string) => {
-        const strip = [targetSym]
-        for (let i = 1; i < 20; i++) {
-          strip.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)])
-        }
-        return strip
-      })
-
-      setReelStrips(newStrips)
-      setSlotsRolling(false)
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setSlotsRolling(true)
-
-          setTimeout(() => {
-            const finalResult = { ...data, symbols: mappedSymbols }
-            setSlotsResult(finalResult)
-            setTotalMoney(data.new_balance)
-            setSlotsBusy(false)
-            setReelStrips(mappedSymbols.map((s: string) => [s]))
-            setSlotsRolling(false)
-          }, 3000)
-        })
-      })
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Slots spin failed'
-      setSlotsError(message)
-      setSlotsBusy(false)
+      setReelStrips(icons.map(icon => [icon, ...Array.from({ length: STRIP_LENGTH - 1 }, randomIcon)]))
+      setRolling(false)
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        setRolling(true)
+        setTimeout(() => {
+          setResult({ ...data, symbols: icons })
+          setTotalMoney(data.new_balance)
+          setReelStrips(icons.map(icon => [icon]))
+          setRolling(false)
+          setBusy(false)
+        }, SPIN_MS)
+      }))
+    } catch (err) {
+      setError(errorMessage(err))
+      setBusy(false)
     }
   }
 
   return (
-    <div className="roulette-overlay" onClick={onClose}>
+    <div className="minigame-overlay" onClick={onClose}>
       <div className="slots-panel" onClick={e => e.stopPropagation()}>
         <h2>777 Slot Machine</h2>
-
-        <label className="roulette-label">Bet amount: {slotsBetPercent}% (฿{new Intl.NumberFormat('en-US').format(actualSlotsBetAmount)})</label>
-        <div style={{ padding: '15px 0' }}>
-          <input
-            type="range"
-            min="1"
-            step="1"
-            max="100"
-            value={slotsBetPercent}
-            onChange={e => setSlotsBetPercent(Number(e.target.value))}
-            className="western-slider"
-          />
-        </div>
+        <WagerSlider wager={wager} />
 
         <div className="slots-reels">
-          {reelStrips.map((strip, index) => {
-            const offset = (100 / strip.length) - 100
-            return (
-              <div className="slot-reel" key={`reel-${index}`}>
-                <div
-                  className={`slot-reel-strip ${slotsRolling ? 'rolling' : ''}`}
-                  style={{
-                    transform: `translateY(${offset}%)`
-                  }}
-                >
-                  {strip.map((symbol, symIndex) => (
-                    <div className="slot-symbol" key={`sym-${index}-${symIndex}`}>
-                      {symbol}
-                    </div>
-                  ))}
-                </div>
+          {reelStrips.map((strip, reel) => (
+            <div className="slot-reel" key={reel}>
+              <div className={`slot-reel-strip ${rolling ? 'rolling' : ''}`} style={{ transform: `translateY(${100 / strip.length - 100}%)` }}>
+                {strip.map((icon, index) => <div className="slot-symbol" key={index}>{icon}</div>)}
               </div>
-            )
-          })}
+            </div>
+          ))}
         </div>
 
         <div className="slots-paytable">
           <p><strong>Paytable</strong></p>
-          <p>777 = 100:1</p>
-          <p>BAR BAR BAR = 40:1</p>
-          <p>BELL BELL BELL = 25:1</p>
-          <p>STAR STAR STAR = 15:1</p>
-          <p>CHERRY CHERRY CHERRY = 10:1</p>
-          <p>LEMON LEMON LEMON = 6:1</p>
-          <p>Any two 7 = 5:1</p>
-          <p>Any pair = 2:1</p>
-          <p>Any cherry = 1:1</p>
+          {PAYTABLE.map(line => <p key={line}>{line}</p>)}
         </div>
 
-        {slotsError && <p className="roulette-error">{slotsError}</p>}
+        {error && <p className="roulette-error">{error}</p>}
 
-        {slotsResult && (
+        {result && (
           <div className="roulette-result">
-            <p>{slotsResult.won ? 'Winner!' : 'No win this spin.'}</p>
-            <p>Result: <strong>{slotsResult.symbols.join(' | ')}</strong></p>
-            <p>Payout: ${new Intl.NumberFormat('en-US').format(slotsResult.payout)}</p>
+            <p>{result.won ? 'Winner!' : 'No win this spin.'}</p>
+            <p>Result: <strong>{result.symbols.join(' | ')}</strong></p>
+            <p>Payout: {money(result.payout)}</p>
           </div>
         )}
 
         <div className="roulette-actions">
-          <button type="button" className="roulette-spin-btn" disabled={slotsBusy} onClick={handleSpinSlots}>
-            {slotsBusy ? 'Spinning...' : 'Spin Slots'}
+          <button type="button" className="roulette-spin-btn" disabled={busy} onClick={spin}>
+            {busy ? 'Spinning...' : 'Spin Slots'}
           </button>
-          <button type="button" className="close-btn" onClick={onClose}>
-            Close
-          </button>
+          <button type="button" className="close-btn" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

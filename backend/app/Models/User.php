@@ -2,48 +2,32 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'username',
-        'password',
-        'lifetime_clicks',
-        'total_money',
-    ];
+    protected $fillable = ['username', 'password', 'lifetime_clicks', 'total_money', 'google_id', 'email', 'avatar_url'];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token', 'google_id', 'drop_queue', 'drop_budget', 'rolls_synced_at', 'blackjack_state'];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
+            'password'        => 'hashed',
+            'lifetime_clicks' => 'integer',
+            'total_money'     => 'integer',
+            'drop_budget'     => 'integer',
+            'drop_queue'      => 'array',
+            'blackjack_state' => 'array',
+            'rolls_synced_at' => 'datetime',
         ];
+    }
+
+    public function locked(): static
+    {
+        return static::query()->lockForUpdate()->findOrFail($this->getKey());
     }
 }

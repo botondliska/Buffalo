@@ -1,201 +1,103 @@
 import { useState } from 'react'
+import { apiPost, errorMessage } from '../../lib/api'
+import { money, useWager, type MinigameProps } from './minigame'
+import WagerSlider from './WagerSlider'
 
-type RouletteBetType = 'straight' | 'color' | 'parity' | 'range' | 'dozen' | 'column'
+type BetType = 'straight' | 'color' | 'parity' | 'range' | 'dozen' | 'column'
 
 type RouletteOutcome = {
   number: number
   color: 'red' | 'black' | 'green'
   won: boolean
-  bet_amount: number
-  bet_type: RouletteBetType
-  bet_value: string | number
-  payout_ratio: number
   payout: number
   new_balance: number
 }
 
 const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
-const BOARD_ROWS = Array.from({ length: 12 }, (_, index) => {
-  const base = index * 3
-  return [base + 1, base + 2, base + 3]
-})
+const BOARD_ROWS = Array.from({ length: 12 }, (_, row) => [1, 2, 3].map(column => row * 3 + column))
+const COLUMN_BETS = [['1', '1st column'], ['2', '2nd column'], ['3', '3rd column']]
+const OUTSIDE_BETS: [BetType, string, string, string?][] = [
+  ['range', 'low', '1 to 18'],
+  ['parity', 'even', 'Even'],
+  ['color', 'red', 'Red', 'red'],
+  ['color', 'black', 'Black', 'black'],
+  ['parity', 'odd', 'Odd'],
+  ['range', 'high', '19 to 36'],
+]
 
-export default function Roulette({
-  totalMoney,
-  setTotalMoney,
-  syncMoney,
-  getHeaders,
-  onClose,
-}: {
-  totalMoney: number
-  setTotalMoney: (val: number) => void
-  syncMoney: () => Promise<boolean>
-  getHeaders: () => Record<string, string>
-  onClose: () => void
-}) {
-  const [betPercent, setBetPercent] = useState(1)
-  const [betType, setBetType] = useState<RouletteBetType>('color')
-  const [betValue, setBetValue] = useState('red')
-  const [rouletteBusy, setRouletteBusy] = useState(false)
-  const [rouletteError, setRouletteError] = useState('')
-  const [rouletteResult, setRouletteResult] = useState<RouletteOutcome | null>(null)
+export default function Roulette({ totalMoney, setTotalMoney, syncProgress, onClose }: MinigameProps) {
+  const wager = useWager({ totalMoney, syncProgress })
+  const [bet, setBet] = useState<[BetType, string]>(['color', 'red'])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [result, setResult] = useState<RouletteOutcome | null>(null)
 
-  const actualBetAmount = Math.floor(totalMoney * (betPercent / 100))
-
-  function selectBet(type: RouletteBetType, value: string) {
-    setBetType(type)
-    setBetValue(value)
-    setRouletteError('')
-  }
-
-  function isSelected(type: RouletteBetType, value: string) {
-    return betType === type && betValue === value
-  }
-
-  async function handleSpinRoulette() {
-    setRouletteError('')
-
-    if (actualBetAmount <= 0) {
-      setRouletteError('Bet amount must be greater than zero')
-      return
-    }
-
-    if (actualBetAmount > totalMoney) {
-      setRouletteError('You do not have enough money for this bet')
-      return
-    }
-
-    setRouletteBusy(true)
-
-    const moneySynced = await syncMoney()
-    if (!moneySynced) {
-      setRouletteBusy(false)
-      setRouletteError('Could not sync collected money. Try again in a moment.')
-      return
-    }
+  async function spin() {
+    setBusy(true)
+    setError('')
 
     try {
-      const res = await fetch('https://buffalobn.hu/api/user/roulette/spin', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({
-          bet_amount: actualBetAmount,
-          bet_type: betType,
-          bet_value: betValue,
-        }),
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.message || 'Roulette spin failed')
-      }
-
-      setRouletteResult(data)
+      await wager.ensurePlaceable()
+      const data = await apiPost<RouletteOutcome>('/user/roulette/spin', { bet_amount: wager.amount, bet_type: bet[0], bet_value: bet[1] })
+      setResult(data)
       setTotalMoney(data.new_balance)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Roulette spin failed'
-      setRouletteError(message)
+    } catch (err) {
+      setError(errorMessage(err))
     } finally {
-      setRouletteBusy(false)
+      setBusy(false)
     }
   }
 
+  const cell = (type: BetType, value: string, label: string, className: string) => (
+    <button
+      type="button"
+      key={`${type}-${value}`}
+      className={`roulette-cell ${className} ${bet[0] === type && bet[1] === value ? 'selected' : ''}`}
+      onClick={() => setBet([type, value])}
+    >
+      {label}
+    </button>
+  )
+
   return (
-    <div className="roulette-overlay" onClick={onClose}>
+    <div className="minigame-overlay" onClick={onClose}>
       <div className="roulette-panel" onClick={e => e.stopPropagation()}>
-        <label className="roulette-label" style={{ margin: 0 }}>Bet amount: {betPercent}% (฿{new Intl.NumberFormat('en-US').format(actualBetAmount)})</label>
-        <div style={{ padding: 'clamp(4px, 1vh, 15px) 0', flexShrink: 0 }}>
-          <input
-            type="range"
-            min="1"
-            step="1"
-            max="100"
-            value={betPercent}
-            onChange={e => setBetPercent(Number(e.target.value))}
-            className="western-slider"
-          />
-        </div>
+        <WagerSlider wager={wager} />
 
         <div className="roulette-board">
-          <button
-            type="button"
-            className={`roulette-cell zero-cell ${isSelected('straight', '0') ? 'selected' : ''}`}
-            onClick={() => selectBet('straight', '0')}
-          >
-            0
-          </button>
-
+          {cell('straight', '0', '0', 'zero-cell')}
           <div className="number-grid">
-            {BOARD_ROWS.map((row, rowIndex) => (
-              <div className="number-row" key={`row-${rowIndex}`}>
-                {row.map(number => (
-                  <button
-                    type="button"
-                    key={number}
-                    className={`roulette-cell number-cell ${RED_NUMBERS.has(number) ? 'red' : 'black'} ${isSelected('straight', String(number)) ? 'selected' : ''}`}
-                    onClick={() => selectBet('straight', String(number))}
-                  >
-                    {number}
-                  </button>
-                ))}
+            {BOARD_ROWS.map(row => (
+              <div className="number-row" key={row[0]}>
+                {row.map(n => cell('straight', String(n), String(n), `number-cell ${RED_NUMBERS.has(n) ? 'red' : 'black'}`))}
               </div>
             ))}
-
             <div className="column-row">
-              <button
-                type="button"
-                className={`roulette-cell outside-cell ${isSelected('column', '1') ? 'selected' : ''}`}
-                onClick={() => selectBet('column', '1')}
-              >
-                1st 12
-              </button>
-              <button
-                type="button"
-                className={`roulette-cell outside-cell ${isSelected('column', '2') ? 'selected' : ''}`}
-                onClick={() => selectBet('column', '2')}
-              >
-                2nd 12
-              </button>
-              <button
-                type="button"
-                className={`roulette-cell outside-cell ${isSelected('column', '3') ? 'selected' : ''}`}
-                onClick={() => selectBet('column', '3')}
-              >
-                3rd 12
-              </button>
+              {COLUMN_BETS.map(([value, label]) => cell('column', value, label, 'outside-cell'))}
             </div>
           </div>
         </div>
 
         <div className="outside-bets-row">
-          <button type="button" className={`roulette-cell outside-cell ${isSelected('range', 'low') ? 'selected' : ''}`} onClick={() => selectBet('range', 'low')}>1 to 18</button>
-          <button type="button" className={`roulette-cell outside-cell ${isSelected('parity', 'even') ? 'selected' : ''}`} onClick={() => selectBet('parity', 'even')}>Even</button>
-          <button type="button" className={`roulette-cell outside-cell red ${isSelected('color', 'red') ? 'selected' : ''}`} onClick={() => selectBet('color', 'red')}>Red</button>
-          <button type="button" className={`roulette-cell outside-cell black ${isSelected('color', 'black') ? 'selected' : ''}`} onClick={() => selectBet('color', 'black')}>Black</button>
-          <button type="button" className={`roulette-cell outside-cell ${isSelected('parity', 'odd') ? 'selected' : ''}`} onClick={() => selectBet('parity', 'odd')}>Odd</button>
-          <button type="button" className={`roulette-cell outside-cell ${isSelected('range', 'high') ? 'selected' : ''}`} onClick={() => selectBet('range', 'high')}>19 to 36</button>
+          {OUTSIDE_BETS.map(([type, value, label, color = '']) => cell(type, value, label, `outside-cell ${color}`))}
         </div>
 
-        <p className="selected-bet">Selected bet: {betType} - {betValue}</p>
+        <p className="selected-bet">Selected bet: {bet[0]} - {bet[1]}</p>
+        {error && <p className="roulette-error">{error}</p>}
 
-        {rouletteError && <p className="roulette-error">{rouletteError}</p>}
-
-        {rouletteResult && (
+        {result && (
           <div className="roulette-result">
-            <p>Spin: <strong>{rouletteResult.number}</strong> ({rouletteResult.color})</p>
-            <p>{rouletteResult.won ? 'You won!' : 'You lost this round.'}</p>
-            <p>Payout: ${new Intl.NumberFormat('en-US').format(rouletteResult.payout)}</p>
+            <p>Spin: <strong>{result.number}</strong> ({result.color})</p>
+            <p>{result.won ? 'You won!' : 'You lost this round.'}</p>
+            <p>Payout: {money(result.payout)}</p>
           </div>
         )}
 
         <div className="roulette-actions">
-          <button type="button" className="roulette-spin-btn" disabled={rouletteBusy} onClick={handleSpinRoulette}>
-            {rouletteBusy ? 'Spinning...' : 'Spin'}
+          <button type="button" className="roulette-spin-btn" disabled={busy} onClick={spin}>
+            {busy ? 'Spinning...' : 'Spin'}
           </button>
-          <button type="button" className="close-btn" onClick={onClose}>
-            Close
-          </button>
+          <button type="button" className="close-btn" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#135a32"/>
+  <ellipse cx="64" cy="64" rx="58" ry="58" fill="#1f7a46"/>
+  <g transform="translate(64 70)">
+    <g transform="rotate(-16)">
+      <rect x="-22" y="-34" width="44" height="62" rx="5" fill="#fff" stroke="#2a1710" stroke-width="2"/>
+      <text x="-16" y="-18" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#1a1a1a">A</text>
+      <text x="0" y="12" font-family="Georgia, serif" font-size="22" text-anchor="middle" fill="#1a1a1a">♠</text>
+    </g>
+    <g transform="rotate(14)">
+      <rect x="-22" y="-34" width="44" height="62" rx="5" fill="#fff" stroke="#2a1710" stroke-width="2"/>
+      <text x="-16" y="-18" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#d12d36">K</text>
+      <text x="0" y="12" font-family="Georgia, serif" font-size="22" text-anchor="middle" fill="#d12d36">♥</text>
+    </g>
+  </g>
+  <g transform="translate(96 100)">
+    <circle r="16" fill="#d12d36" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"/>
+    <circle r="9" fill="#f1dd86"/>
+  </g>
+</svg>
